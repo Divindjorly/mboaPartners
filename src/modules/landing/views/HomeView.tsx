@@ -1,9 +1,11 @@
 import { SiteFooter } from "#/components/layout/SiteFooter";
+import { storeBadges } from "#/components/StoreBadges";
 import { SiteHeader } from "#/components/layout/SiteHeader";
 import { IMAGES, type ImageKey } from "#/constants/images";
 import { routes } from "#/constants/routes";
 import type { Locale } from "#/i18n/config";
 import { getT } from "#/i18n/server";
+import { ClientChapter } from "../components/ClientChapter";
 import { Closing } from "../components/Closing";
 import { FaqChapter } from "../components/FaqChapter";
 import { FeatureChapter } from "../components/FeatureChapter";
@@ -57,6 +59,13 @@ export function HomeView({ lang }: { lang: Locale }) {
         />
 
         <FaqChapter title={t("home.faq.title")} items={FAQ.map((k) => ({ q: t(`home.faq.${k}.q`), a: t(`home.faq.${k}.a`) }))} />
+
+        <ClientChapter
+          title={t("home.clients.title")}
+          text={t("home.clients.text")}
+          badges={storeBadges(t)}
+          image={{ name: "client", alt: t("images.client") }}
+        />
 
         <Closing
           title={[t("home.closing.title_1"), t("home.closing.title_2")]}

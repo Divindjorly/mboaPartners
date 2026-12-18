@@ -3,7 +3,7 @@ import type { Locale } from "#/i18n/config";
 /** Routes de l'application, toujours préfixées par la langue. */
 export const routes = {
   home: (lang: Locale) => `/${lang}`,
-  section: (lang: Locale, id: "restaurants" | "livraison" | "etapes" | "faq" | "devenir-partenaire") => `/${lang}#${id}`,
+  section: (lang: Locale, id: "restaurants" | "livraison" | "etapes" | "faq" | "clients" | "devenir-partenaire") => `/${lang}#${id}`,
   signupRestaurant: (lang: Locale) => `/${lang}/inscription/restaurant`,
   signupFleet: (lang: Locale) => `/${lang}/inscription/livraison`,
   privacy: (lang: Locale) => `/${lang}/confidentialite`,
