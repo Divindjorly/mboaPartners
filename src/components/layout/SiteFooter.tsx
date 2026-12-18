@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "#/components/Logo";
-import { StoreBadges } from "#/components/StoreBadges";
+import { StoreBadges, storeBadges } from "#/components/StoreBadges";
 import { routes } from "#/constants/routes";
 import type { Locale } from "#/i18n/config";
 import { getT } from "#/i18n/server";
@@ -39,7 +39,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
 
           <p className="mt-6 text-sm font-semibold">{t("footer.app_title")}</p>
           <div className="mt-3">
-            <StoreBadges soonLabel={t("footer.app_soon")} appStoreLabel="App Store" playStoreLabel="Google Play" />
+            <StoreBadges {...storeBadges(t)} />
           </div>
         </div>
 

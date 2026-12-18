@@ -38,7 +38,8 @@
     "close_menu": "Fermer le menu",
     "about": "À propos",
     "login": "Se connecter",
-    "my_space": "Mon espace"
+    "my_space": "Mon espace",
+    "clients": "Clients"
   },
   "footer": {
     "tagline": "La plateforme de commande et de livraison qui relie restaurants, livreurs et clients au Congo.",
@@ -162,6 +163,10 @@
       "text": "Cinq minutes pour vous inscrire, puis un conseiller vous accompagne jusqu'au lancement.",
       "restaurant": "Inscrire mon établissement",
       "fleet": "Inscrire mon entreprise de livraison"
+    },
+    "clients": {
+      "title": "Envie de manger ? Commandez sur Mboa.",
+      "text": "Les restaurants de votre ville livrés chez vous, avec le suivi du livreur en temps réel."
     }
   },
   "onboarding": {
@@ -333,7 +338,8 @@
     "hero": "Une cheffe souriante, foulard en wax, attablée dans son restaurant devant un plat",
     "restaurant": "Plateau de fast-food : burger, poulet frit, frites, viande et sauces",
     "fleet": "Motos de livraison alignées, équipées de sacs isothermes verts",
-    "signupRestaurant": "Salle d'un fast-food avec son comptoir et ses menus lumineux"
+    "signupRestaurant": "Salle d'un fast-food avec son comptoir et ses menus lumineux",
+    "client": "Un scooter de livraison chargé d'un colis sort de l'écran d'un téléphone"
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -651,5 +657,12 @@
     "unavailable": "La connexion est momentanément indisponible. Réessayez dans quelques minutes.",
     "generic": "La connexion n'a pas abouti. Réessayez dans un instant.",
     "not_active": "Ce compte est désactivé. Contactez le support Mboa pour le réactiver."
+  },
+  "stores": {
+    "app_store_top": "Télécharger dans",
+    "app_store_name": "l'App Store",
+    "google_play_top": "DISPONIBLE SUR",
+    "google_play_name": "Google Play",
+    "app_soon_full": "Bientôt disponible"
   }
 }

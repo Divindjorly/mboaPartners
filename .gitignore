@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Données du mode démo (PARTNER_DATA_SOURCE=mock)
 .mock-data/
+
+# Netlify (CLI locale) et cache npm de la CI
+.netlify
+.npm

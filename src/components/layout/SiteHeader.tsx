@@ -25,6 +25,7 @@ export async function SiteHeader({ lang, tone = "paper", current }: Props) {
     { href: routes.section(lang, "livraison"), label: t("nav.delivery") },
     { href: routes.section(lang, "etapes"), label: t("nav.how_it_works") },
     { href: routes.section(lang, "faq"), label: t("nav.faq") },
+    { href: routes.section(lang, "clients"), label: t("nav.clients") },
     { href: routes.about(lang), label: t("nav.about"), current: current === "about" },
   ];
   const surface = tone === "accent" ? "bg-accent-soft" : "bg-paper/95 backdrop-blur-sm border-b border-rule";
@@ -36,7 +37,7 @@ export async function SiteHeader({ lang, tone = "paper", current }: Props) {
       <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between gap-3 px-4 sm:h-18 sm:gap-4 sm:px-10">
         <div className="flex items-center gap-3">
           <Logo href={routes.home(lang)} alt={t("common.logo_alt")} linkLabel={t("common.logo_home")} className="h-8 w-auto sm:h-9" />
-          <span className="hidden rounded-full border border-ink/30 px-3 py-0.5 font-poster text-sm font-extrabold text-ink sm:inline">
+          <span className="hidden rounded-full border border-ink/30 px-3 py-0.5 font-poster text-sm font-extrabold text-ink sm:inline lg:hidden xl:inline">
             {t("common.partners_badge")}
           </span>
         </div>
