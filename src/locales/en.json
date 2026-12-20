@@ -95,7 +95,7 @@
           "title": "Restaurant",
           "text": "Restaurants, fast food, bakeries, caterers: your dishes reach your customers still hot."
         },
-        "groceries": {
+        "grocery": {
           "title": "Groceries",
           "text": "Supermarkets, grocery and convenience stores: everyday shopping delivered, no trip needed."
         },
@@ -316,10 +316,9 @@
     },
     "business_types": {
       "restaurant": "Restaurant",
-      "fast_food": "Fast food / snack bar",
-      "bakery": "Bakery / pastry shop",
-      "grocery": "Grocery / mini-market",
-      "caterer": "Caterer"
+      "grocery": "Groceries",
+      "wellness": "Wellness",
+      "fashion": "Fashion"
     },
     "location": {
       "label": "Business location",
