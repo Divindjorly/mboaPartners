@@ -1,7 +1,7 @@
 import { ImageSlot } from "#/components/ImageSlot";
 import { ButtonLink } from "#/components/ui/Button";
 import type { ImageKey } from "#/constants/images";
-import { BusinessTypeCards } from "./BusinessTypeCards";
+import { type BusinessTypeCard, BusinessTypeCards } from "./BusinessTypeCards";
 import { ChapterHeading } from "./ChapterHeading";
 
 type Props = {
@@ -13,7 +13,7 @@ type Props = {
   image: { name: ImageKey; alt: string; devHint: string };
   cta: { href: string; label: string };
   /** Types d'établissement (cartes avec description au survol), sous la photo. */
-  types?: { label: string; items: { title: string; text: string }[] };
+  types?: { label: string; items: BusinessTypeCard[] };
   /** Fond gris clair et photo à droite, pour alterner avec la section précédente. */
   alternate?: boolean;
 };
