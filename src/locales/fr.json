@@ -95,7 +95,7 @@
           "title": "Restaurant",
           "text": "Restaurants, fast-foods, boulangeries, traiteurs : vos plats arrivent encore chauds chez vos clients."
         },
-        "groceries": {
+        "grocery": {
           "title": "Courses",
           "text": "Supermarchés, épiceries, supérettes : les courses du quotidien livrées sans que vos clients se déplacent."
         },
@@ -316,10 +316,9 @@
     },
     "business_types": {
       "restaurant": "Restaurant",
-      "fast_food": "Fast-food / snack",
-      "bakery": "Boulangerie / pâtisserie",
-      "grocery": "Épicerie / supérette",
-      "caterer": "Traiteur"
+      "grocery": "Courses",
+      "wellness": "Bien-être",
+      "fashion": "Mode"
     },
     "location": {
       "label": "Position de l'établissement",

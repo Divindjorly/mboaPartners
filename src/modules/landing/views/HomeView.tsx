@@ -1,6 +1,7 @@
 import { SiteFooter } from "#/components/layout/SiteFooter";
 import { storeBadges } from "#/components/StoreBadges";
 import { SiteHeader } from "#/components/layout/SiteHeader";
+import { BUSINESS_TYPES } from "#/constants/businessTypes";
 import { IMAGES, type ImageKey } from "#/constants/images";
 import { routes } from "#/constants/routes";
 import type { Locale } from "#/i18n/config";
@@ -13,7 +14,6 @@ import { HomeHero } from "../components/HomeHero";
 import { StepsChapter } from "../components/StepsChapter";
 
 const RESTAURANT_POINTS = ["orders", "delivery", "payments", "control"] as const;
-const BUSINESS_TYPES = ["restaurant", "groceries", "wellness", "fashion"] as const;
 const FLEET_POINTS = ["invite", "tracking", "manage", "dashboard"] as const;
 const STEPS = ["signup", "verify", "review", "launch"] as const;
 const FAQ = ["cost", "documents", "riders", "cities", "code"] as const;
