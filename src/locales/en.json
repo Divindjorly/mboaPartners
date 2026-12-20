@@ -1,10 +1,10 @@
 {
   "meta": {
     "site_name": "Mboa Partners",
-    "home_title": "Mboa Partners — Restaurants & delivery companies",
-    "home_description": "Register your restaurant or delivery company on Mboa and grow your business in Congo.",
-    "restaurant_title": "Register my restaurant",
-    "restaurant_description": "Register your restaurant or shop on Mboa and get orders delivered across the city.",
+    "home_title": "Mboa Partners — Shops & delivery companies",
+    "home_description": "Restaurant, groceries, wellness or fashion: register your shop or delivery company on Mboa and grow your business in Congo.",
+    "restaurant_title": "Register my business",
+    "restaurant_description": "Restaurant, groceries, wellness or fashion: register your shop on Mboa and get orders delivered across the city.",
     "fleet_title": "Register my delivery company",
     "fleet_description": "Register your delivery company on Mboa and give your riders jobs every day.",
     "privacy_title": "Privacy policy",
@@ -30,7 +30,7 @@
   },
   "nav": {
     "label": "Main navigation",
-    "restaurants": "Restaurants",
+    "restaurants": "Shops",
     "delivery": "Delivery",
     "how_it_works": "How it works",
     "faq": "FAQ",
@@ -42,9 +42,9 @@
     "clients": "Customers"
   },
   "footer": {
-    "tagline": "The ordering and delivery platform connecting restaurants, riders and customers in Congo.",
+    "tagline": "The ordering and delivery platform connecting shops, riders and customers in Congo.",
     "become_partner": "Become a partner",
-    "register_restaurant": "Register my restaurant",
+    "register_restaurant": "Register my business",
     "register_fleet": "Register my delivery company",
     "help": "Help",
     "faq": "Frequently asked questions",
@@ -62,13 +62,13 @@
       "sticker": "Start to",
       "title": "sell and deliver with",
       "brand": "Mboa",
-      "subtitle": "Restaurants and delivery companies: join the platform that connects your services with customers in your city.",
-      "cta_restaurant": "I run a restaurant",
+      "subtitle": "Shops and delivery companies: join the platform that connects your services with customers in your city.",
+      "cta_restaurant": "I run a shop",
       "cta_fleet": "I run a rider fleet"
     },
     "restaurants": {
       "title": "Restaurants and shops",
-      "lead": "Focus on your cooking. Mboa brings you the orders, a partner rider delivers them.",
+      "lead": "Focus on your business. Mboa brings you the orders, a partner rider delivers them.",
       "caption": "Restaurants, groceries, wellness, fashion: every kind of shop is welcome.",
       "points": {
         "orders": {
@@ -85,7 +85,7 @@
         },
         "control": {
           "title": "You stay in control.",
-          "text": "Menu, prices, opening hours: open or close your business whenever you want."
+          "text": "Catalogue, prices, opening hours: open or close your business whenever you want."
         }
       },
       "cta": "Register my business",
@@ -161,7 +161,7 @@
       },
       "documents": {
         "q": "Which documents do I need?",
-        "a": "For a restaurant: RCCM, NIU, the manager's ID, a location map (or a photo of the storefront) and the operating licence. For a delivery company: RCCM, NIU, the manager's ID and the vehicle insurance certificate; your riders are then added in the fleet panel once your application is approved. You upload the documents in your partner space right after signing up."
+        "a": "For a shop (restaurant, groceries, wellness, fashion): RCCM, NIU, the manager's ID, a location map (or a photo of the storefront) and the operating licence. For a delivery company: RCCM, NIU, the manager's ID and the vehicle insurance certificate; your riders are then added in the fleet panel once your application is approved. You upload the documents in your partner space right after signing up."
       },
       "riders": {
         "q": "How do my riders join Mboa?",
@@ -184,8 +184,8 @@
       "fleet": "Register my delivery company"
     },
     "clients": {
-      "title": "Hungry? Order on Mboa.",
-      "text": "Your city's restaurants delivered to your door, with live rider tracking."
+      "title": "A meal, groceries, a gift? Order on Mboa.",
+      "text": "Your city's restaurants and shops delivered to your door, with live rider tracking."
     }
   },
   "onboarding": {
@@ -203,12 +203,12 @@
     "restaurant": {
       "eyebrow": "Restaurants & shops",
       "title": "Register your business",
-      "intro": "Join Mboa and offer your dishes to customers in your city, delivered by trusted riders.",
+      "intro": "Join Mboa and offer your products to customers in your city, delivered by trusted riders.",
       "perks": {
         "orders": "Receive orders directly on your tablet or phone",
         "delivery": "Delivery is handled by Mboa partner riders",
         "payments": "Mobile Money payments tracked in real time",
-        "autonomy": "Manage your menu, hours and availability yourself"
+        "autonomy": "Manage your catalogue, hours and availability yourself"
       }
     },
     "fleet": {
