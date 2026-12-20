@@ -1,6 +1,7 @@
 import { ImageSlot } from "#/components/ImageSlot";
 import { ButtonLink } from "#/components/ui/Button";
 import type { ImageKey } from "#/constants/images";
+import { BusinessTypeCards } from "./BusinessTypeCards";
 import { ChapterHeading } from "./ChapterHeading";
 
 type Props = {
@@ -11,12 +12,14 @@ type Props = {
   points: { title: string; text: string }[];
   image: { name: ImageKey; alt: string; devHint: string };
   cta: { href: string; label: string };
+  /** Types d'établissement (cartes avec description au survol), sous la photo. */
+  types?: { label: string; items: { title: string; text: string }[] };
   /** Fond gris clair et photo à droite, pour alterner avec la section précédente. */
   alternate?: boolean;
 };
 
 /** Section d'argumentaire : titre, photo arrondie, accroche + bouton, 4 arguments. */
-export function FeatureChapter({ id, title, lead, caption, points, image, cta, alternate = false }: Props) {
+export function FeatureChapter({ id, title, lead, caption, points, image, cta, types, alternate = false }: Props) {
   return (
     <section id={id} className={alternate ? "bg-surface" : ""}>
       <div className="mx-auto max-w-[90rem] px-5 py-16 sm:px-10 sm:py-24">
@@ -37,6 +40,8 @@ export function FeatureChapter({ id, title, lead, caption, points, image, cta, a
             </ButtonLink>
           </div>
         </div>
+
+        {types && <BusinessTypeCards label={types.label} types={types.items} />}
 
         <ul className="mt-14 grid gap-x-10 gap-y-8 border-t border-rule pt-10 sm:grid-cols-2 lg:grid-cols-4">
           {points.map((point) => (

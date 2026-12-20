@@ -69,7 +69,7 @@
     "restaurants": {
       "title": "Restaurants et commerces",
       "lead": "Concentrez-vous sur la cuisine. Mboa vous apporte les commandes, un coursier partenaire les livre.",
-      "caption": "Restaurants, fast-foods, boulangeries, épiceries, traiteurs : tous les commerces de bouche sont les bienvenus.",
+      "caption": "Restaurants, courses, bien-être, mode : tous les commerces sont les bienvenus.",
       "points": {
         "orders": {
           "title": "Les commandes arrivent en direct.",
@@ -88,7 +88,26 @@
           "text": "Menu, prix, horaires : ouvrez ou fermez votre établissement quand vous voulez."
         }
       },
-      "cta": "Inscrire mon établissement"
+      "cta": "Inscrire mon établissement",
+      "types": {
+        "label": "Types d'établissement",
+        "restaurant": {
+          "title": "Restaurant",
+          "text": "Restaurants, fast-foods, boulangeries, traiteurs : vos plats arrivent encore chauds chez vos clients."
+        },
+        "groceries": {
+          "title": "Courses",
+          "text": "Supermarchés, épiceries, supérettes : les courses du quotidien livrées sans que vos clients se déplacent."
+        },
+        "wellness": {
+          "title": "Bien-être",
+          "text": "Parapharmacie, cosmétiques, soins et hygiène : vos produits livrés avec soin et discrétion."
+        },
+        "fashion": {
+          "title": "Mode",
+          "text": "Vêtements, chaussures, accessoires : vos articles livrés à la porte de vos clients."
+        }
+      }
     },
     "fleet": {
       "title": "Entreprises de livraison",
