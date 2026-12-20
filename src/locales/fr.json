@@ -1,10 +1,10 @@
 {
   "meta": {
     "site_name": "Mboa Partenaires",
-    "home_title": "Mboa Partenaires — Restaurants & entreprises de livraison",
-    "home_description": "Inscrivez votre restaurant ou votre entreprise de livraison sur Mboa et développez votre activité au Congo.",
-    "restaurant_title": "Inscrire mon restaurant",
-    "restaurant_description": "Inscrivez votre restaurant ou commerce sur Mboa et recevez des commandes livrées partout en ville.",
+    "home_title": "Mboa Partenaires — Commerces & entreprises de livraison",
+    "home_description": "Restaurant, courses, bien-être ou mode : inscrivez votre commerce ou votre entreprise de livraison sur Mboa et développez votre activité au Congo.",
+    "restaurant_title": "Inscrire mon établissement",
+    "restaurant_description": "Restaurant, courses, bien-être ou mode : inscrivez votre commerce sur Mboa et recevez des commandes livrées partout en ville.",
     "fleet_title": "Inscrire mon entreprise de livraison",
     "fleet_description": "Inscrivez votre société de livraison sur Mboa et donnez des courses à vos livreurs chaque jour.",
     "privacy_title": "Politique de confidentialité",
@@ -30,7 +30,7 @@
   },
   "nav": {
     "label": "Navigation principale",
-    "restaurants": "Restaurants",
+    "restaurants": "Commerces",
     "delivery": "Livraison",
     "how_it_works": "Comment ça marche",
     "faq": "FAQ",
@@ -42,9 +42,9 @@
     "clients": "Clients"
   },
   "footer": {
-    "tagline": "La plateforme de commande et de livraison qui relie restaurants, livreurs et clients au Congo.",
+    "tagline": "La plateforme de commande et de livraison qui relie commerces, livreurs et clients au Congo.",
     "become_partner": "Devenir partenaire",
-    "register_restaurant": "Inscrire mon restaurant",
+    "register_restaurant": "Inscrire mon établissement",
     "register_fleet": "Inscrire mon entreprise de livraison",
     "help": "Aide",
     "faq": "Questions fréquentes",
@@ -62,13 +62,13 @@
       "sticker": "Commencez à",
       "title": "vendre et livrer avec",
       "brand": "Mboa",
-      "subtitle": "Restaurants et entreprises de livraison : rejoignez la plateforme qui connecte vos services aux clients de votre ville.",
-      "cta_restaurant": "J'ai un restaurant",
+      "subtitle": "Commerces et entreprises de livraison : rejoignez la plateforme qui connecte vos services aux clients de votre ville.",
+      "cta_restaurant": "J'ai un commerce",
       "cta_fleet": "J'ai une flotte de livreurs"
     },
     "restaurants": {
       "title": "Restaurants et commerces",
-      "lead": "Concentrez-vous sur la cuisine. Mboa vous apporte les commandes, un coursier partenaire les livre.",
+      "lead": "Concentrez-vous sur votre métier. Mboa vous apporte les commandes, un coursier partenaire les livre.",
       "caption": "Restaurants, courses, bien-être, mode : tous les commerces sont les bienvenus.",
       "points": {
         "orders": {
@@ -85,7 +85,7 @@
         },
         "control": {
           "title": "Vous gardez la main.",
-          "text": "Menu, prix, horaires : ouvrez ou fermez votre établissement quand vous voulez."
+          "text": "Catalogue, prix, horaires : ouvrez ou fermez votre établissement quand vous voulez."
         }
       },
       "cta": "Inscrire mon établissement",
@@ -161,7 +161,7 @@
       },
       "documents": {
         "q": "Quels documents dois-je fournir ?",
-        "a": "Pour un restaurant : RCCM, NIU, CNI du gérant, plan de localisation (ou photo de la façade) et licence d'exploitation. Pour une entreprise de livraison : RCCM, NIU, CNI du responsable et attestation d'assurance des véhicules ; vos livreurs s'ajoutent ensuite dans le panel flotte, une fois le dossier validé. Vous déposez les documents dans votre espace partenaire juste après l'inscription."
+        "a": "Pour un commerce (restaurant, courses, bien-être, mode) : RCCM, NIU, CNI du gérant, plan de localisation (ou photo de la façade) et licence d'exploitation. Pour une entreprise de livraison : RCCM, NIU, CNI du responsable et attestation d'assurance des véhicules ; vos livreurs s'ajoutent ensuite dans le panel flotte, une fois le dossier validé. Vous déposez les documents dans votre espace partenaire juste après l'inscription."
       },
       "riders": {
         "q": "Comment mes livreurs rejoignent-ils Mboa ?",
@@ -184,8 +184,8 @@
       "fleet": "Inscrire mon entreprise de livraison"
     },
     "clients": {
-      "title": "Envie de manger ? Commandez sur Mboa.",
-      "text": "Les restaurants de votre ville livrés chez vous, avec le suivi du livreur en temps réel."
+      "title": "Un repas, des courses, un cadeau ? Commandez sur Mboa.",
+      "text": "Les restaurants et commerces de votre ville livrés chez vous, avec le suivi du livreur en temps réel."
     }
   },
   "onboarding": {
@@ -203,12 +203,12 @@
     "restaurant": {
       "eyebrow": "Restaurants & commerces",
       "title": "Inscrivez votre établissement",
-      "intro": "Rejoignez Mboa et proposez vos plats aux clients de votre ville, livrés par des coursiers de confiance.",
+      "intro": "Rejoignez Mboa et proposez vos produits aux clients de votre ville, livrés par des coursiers de confiance.",
       "perks": {
         "orders": "Recevez les commandes directement sur votre tablette ou téléphone",
         "delivery": "La livraison est assurée par les coursiers partenaires Mboa",
         "payments": "Paiements Mobile Money suivis en temps réel",
-        "autonomy": "Gérez menu, horaires et disponibilités en autonomie"
+        "autonomy": "Gérez catalogue, horaires et disponibilités en autonomie"
       }
     },
     "fleet": {
