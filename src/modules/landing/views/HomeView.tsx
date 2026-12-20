@@ -40,7 +40,7 @@ export function HomeView({ lang }: { lang: Locale }) {
           image={image("restaurant")}
           types={{
             label: t("home.restaurants.types.label"),
-            items: BUSINESS_TYPES.map((k) => ({ title: t(`home.restaurants.types.${k}.title`), text: t(`home.restaurants.types.${k}.text`) })),
+            items: BUSINESS_TYPES.map((k) => ({ key: k, title: t(`home.restaurants.types.${k}.title`), text: t(`home.restaurants.types.${k}.text`) })),
           }}
           points={RESTAURANT_POINTS.map((k) => ({ title: t(`home.restaurants.points.${k}.title`), text: t(`home.restaurants.points.${k}.text`) }))}
           cta={{ href: routes.signupRestaurant(lang), label: t("home.restaurants.cta") }}
