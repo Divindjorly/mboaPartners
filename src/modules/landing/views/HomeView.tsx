@@ -13,6 +13,7 @@ import { HomeHero } from "../components/HomeHero";
 import { StepsChapter } from "../components/StepsChapter";
 
 const RESTAURANT_POINTS = ["orders", "delivery", "payments", "control"] as const;
+const BUSINESS_TYPES = ["restaurant", "groceries", "wellness", "fashion"] as const;
 const FLEET_POINTS = ["invite", "tracking", "manage", "dashboard"] as const;
 const STEPS = ["signup", "verify", "review", "launch"] as const;
 const FAQ = ["cost", "documents", "riders", "cities", "code"] as const;
@@ -37,6 +38,10 @@ export function HomeView({ lang }: { lang: Locale }) {
           lead={t("home.restaurants.lead")}
           caption={t("home.restaurants.caption")}
           image={image("restaurant")}
+          types={{
+            label: t("home.restaurants.types.label"),
+            items: BUSINESS_TYPES.map((k) => ({ title: t(`home.restaurants.types.${k}.title`), text: t(`home.restaurants.types.${k}.text`) })),
+          }}
           points={RESTAURANT_POINTS.map((k) => ({ title: t(`home.restaurants.points.${k}.title`), text: t(`home.restaurants.points.${k}.text`) }))}
           cta={{ href: routes.signupRestaurant(lang), label: t("home.restaurants.cta") }}
         />

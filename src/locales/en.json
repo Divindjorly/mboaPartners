@@ -69,7 +69,7 @@
     "restaurants": {
       "title": "Restaurants and shops",
       "lead": "Focus on your cooking. Mboa brings you the orders, a partner rider delivers them.",
-      "caption": "Restaurants, fast food, bakeries, grocery stores, caterers: every food business is welcome.",
+      "caption": "Restaurants, groceries, wellness, fashion: every kind of shop is welcome.",
       "points": {
         "orders": {
           "title": "Orders arrive live.",
@@ -88,7 +88,26 @@
           "text": "Menu, prices, opening hours: open or close your business whenever you want."
         }
       },
-      "cta": "Register my business"
+      "cta": "Register my business",
+      "types": {
+        "label": "Business types",
+        "restaurant": {
+          "title": "Restaurant",
+          "text": "Restaurants, fast food, bakeries, caterers: your dishes reach your customers still hot."
+        },
+        "groceries": {
+          "title": "Groceries",
+          "text": "Supermarkets, grocery and convenience stores: everyday shopping delivered, no trip needed."
+        },
+        "wellness": {
+          "title": "Wellness",
+          "text": "Parapharmacy, cosmetics, care and hygiene: your products delivered with care and discretion."
+        },
+        "fashion": {
+          "title": "Fashion",
+          "text": "Clothes, shoes, accessories: your items delivered to your customers' door."
+        }
+      }
     },
     "fleet": {
       "title": "Delivery companies",
