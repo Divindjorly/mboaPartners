@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Sortie locale de la CLI Netlify (déploiement)
     ".netlify/**",
+    // Sortie Cloudflare / OpenNext
+    ".open-next/**",
+    "cloudflare-env.d.ts",
   ]),
 ]);
 

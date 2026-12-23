@@ -46,3 +46,7 @@ next-env.d.ts
 # Netlify (CLI locale) et cache npm de la CI
 .netlify
 .npm
+
+# Cloudflare / OpenNext
+/.open-next/
+/.wrangler/
