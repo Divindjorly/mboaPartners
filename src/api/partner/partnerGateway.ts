@@ -17,6 +17,10 @@ export type SignedIn = { ref: string; partnerType: PartnerType };
  */
 export interface PartnerGateway {
   readonly source: "api";
+  geocodeAddress(
+    ctx: RequestContext,
+    params: { address: string; city?: string; countryCode?: "CG" | "CM" },
+  ): Promise<{ latitude: number; longitude: number; formattedAddress: string | null; countryCode: "CG" | "CM"; source: string }>;
   signupMerchant(ctx: RequestContext, data: MerchantInput): Promise<{ email: string }>;
   signupDeliveryCompany(ctx: RequestContext, data: DeliveryCompanyInput): Promise<{ email: string }>;
   /** Silencieux si le compte n'existe pas (pas d'énumération des comptes). */

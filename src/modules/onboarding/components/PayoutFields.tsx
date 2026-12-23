@@ -4,15 +4,34 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Field, Input, Select } from "#/components/ui/Form";
 import { PhoneInput } from "#/components/ui/PhoneInput";
+import type { SupportedCountry } from "#/constants/geography";
 import { translateFieldError } from "#/i18n/translateError";
 
 type Method = "MOBILE_MONEY" | "BANK";
+const OPERATORS_BY_COUNTRY: Record<SupportedCountry, readonly { value: "MTN" | "AIRTEL" | "ORANGE"; label: string }[]> = {
+  CG: [
+    { value: "MTN", label: "MTN Mobile Money" },
+    { value: "AIRTEL", label: "Airtel Money" },
+  ],
+  CM: [
+    { value: "MTN", label: "MTN Mobile Money" },
+    { value: "ORANGE", label: "Orange Money" },
+  ],
+};
 
 /**
  * Compte de versement du partenaire (saisi à l'inscription) : Mobile Money (opérateur, numéro, titulaire) ou virement
  * bancaire (banque, RIB tapé, titulaire). Aucun justificatif demandé : beaucoup de partenaires n'ont pas de RIB sous la main.
  */
-export function PayoutFields({ errors, onChange }: { errors: Record<string, string[] | undefined>; onChange: (name: string) => void }) {
+export function PayoutFields({
+  countryCode = "CG",
+  errors,
+  onChange,
+}: {
+  countryCode?: SupportedCountry;
+  errors: Record<string, string[] | undefined>;
+  onChange: (name: string) => void;
+}) {
   const { t } = useTranslation();
   const [method, setMethod] = useState<Method>("MOBILE_MONEY");
   const err = (name: string) => translateFieldError(t, errors[name]);
@@ -56,21 +75,41 @@ export function PayoutFields({ errors, onChange }: { errors: Record<string, stri
               <option value="" disabled>
                 {t("onboarding.fields.choose")}
               </option>
-              <option value="MTN">MTN Mobile Money</option>
-              <option value="AIRTEL">Airtel Money</option>
+              {OPERATORS_BY_COUNTRY[countryCode].map((op) => (
+                <option key={op.value} value={op.value}>
+                  {op.label}
+                </option>
+              ))}
             </Select>
           </Field>
           <Field id="payoutPhone" label={t("onboarding.fields.payoutPhone")} error={err("payoutPhone")}>
-            <PhoneInput id="payoutPhone" invalid={!!errors.payoutPhone} onChange={on("payoutPhone")} required />
+            <PhoneInput id="payoutPhone" preferredCountry={countryCode} invalid={!!errors.payoutPhone} onChange={on("payoutPhone")} required />
           </Field>
         </>
       ) : (
         <>
           <Field id="bankName" label={t("onboarding.fields.bankName")} error={err("bankName")}>
-            <Input id="bankName" maxLength={80} placeholder="BGFIBank, LCB Bank, Ecobank…" invalid={!!errors.bankName} onChange={on("bankName")} required />
+            <Input
+              id="bankName"
+              maxLength={80}
+              placeholder={countryCode === "CM" ? "Afriland First Bank, SGBC, Ecobank…" : "BGFIBank, LCB Bank, Ecobank…"}
+              invalid={!!errors.bankName}
+              onChange={on("bankName")}
+              required
+            />
           </Field>
           <Field id="rib" label={t("onboarding.fields.rib")} error={err("rib")} hint={t("onboarding.fields.rib_hint")}>
-            <Input id="rib" maxLength={40} inputMode="text" autoCapitalize="characters" spellCheck={false} placeholder="30012 00101 12345678901 47" invalid={!!errors.rib} onChange={on("rib")} required />
+            <Input
+              id="rib"
+              maxLength={40}
+              inputMode="text"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder={countryCode === "CM" ? "10005 00001 12345678901 47" : "30012 00101 12345678901 47"}
+              invalid={!!errors.rib}
+              onChange={on("rib")}
+              required
+            />
           </Field>
         </>
       )}

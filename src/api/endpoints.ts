@@ -4,6 +4,7 @@
  * API : mboaPlatformBackend (module partenaires).
  */
 export const MBOA_ENDPOINTS = {
+  geocode: "/v1/partners/geocode",
   signupMerchant: "/v1/partners/signup/merchant",
   signupDeliveryCompany: "/v1/partners/signup/delivery-company",
   emailCodeRequest: "/v1/partners/email/verification/request",

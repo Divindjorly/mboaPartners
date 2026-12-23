@@ -46,13 +46,13 @@ const CALLBACK = "__mboaMapsReady";
 let loading: Promise<GoogleNS> | null = null;
 
 /** Un seul chargement par page ; le nonce CSP de la requête autorise le script (strict-dynamic pour ses dépendances). */
-export const loadGoogleMaps = (apiKey: string, language: string, nonce?: string): Promise<GoogleNS> => {
+export const loadGoogleMaps = (apiKey: string, language: string, nonce?: string, region = "CM"): Promise<GoogleNS> => {
   const w = window as unknown as Record<string, unknown> & { google?: GoogleNS };
   if (w.google?.maps?.marker) return Promise.resolve(w.google);
   loading ??= new Promise<GoogleNS>((resolve, reject) => {
     w[CALLBACK] = () => resolve(w.google as GoogleNS);
     const script = document.createElement("script");
-    const q = new URLSearchParams({ key: apiKey, v: "weekly", loading: "async", libraries: "marker,places", language, region: "CG", callback: CALLBACK });
+    const q = new URLSearchParams({ key: apiKey, v: "weekly", loading: "async", libraries: "marker,places", language, region, callback: CALLBACK });
     script.src = `https://maps.googleapis.com/maps/api/js?${q}`;
     script.async = true;
     if (nonce) script.nonce = nonce;

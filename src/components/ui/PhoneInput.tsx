@@ -9,6 +9,8 @@ const noopSubscribe = () => () => {};
 
 type Props = {
   id: string;
+  /** Pays par défaut du sélecteur quand le champ est encore vide (ex. CG ou CM selon le pays du formulaire). */
+  preferredCountry?: CountryCode;
   /** Numéro enregistré (E.164) ou national : pays et numéro sont préremplis. */
   defaultValue?: string | null;
   invalid?: boolean;
@@ -25,11 +27,12 @@ type Props = {
  * choisi, sinon la saisie brute avec son indicatif (le serveur la refusera avec le message « numéro invalide »).
  * Un numéro collé avec son indicatif (« +33 6 … ») change le pays tout seul.
  */
-export function PhoneInput({ id, defaultValue, invalid = false, required, placeholder, autoComplete = "tel-national", onChange }: Props) {
+export function PhoneInput({ id, preferredCountry, defaultValue, invalid = false, required, placeholder, autoComplete = "tel-national", onChange }: Props) {
   const { t, i18n } = useTranslation();
   const initial = useMemo(() => splitPhone(defaultValue), [defaultValue]);
-  const [country, setCountry] = useState<CountryCode>(initial.country);
+  const [manualCountry, setManualCountry] = useState<CountryCode | null>(null);
   const [national, setNational] = useState(initial.national);
+  const country = manualCountry ?? (defaultValue ? initial.country : (preferredCountry ?? initial.country));
   const countries = useMemo(() => phoneCountries(i18n.language), [i18n.language]);
   const current = countries.find((c) => c.code === country) ?? countries.find((c) => c.code === DEFAULT_COUNTRY)!;
   // Liste complète seulement dans le navigateur : noms et ordre des pays dépendent de la version d'ICU (serveur ≠ navigateur)
@@ -50,7 +53,7 @@ export function PhoneInput({ id, defaultValue, invalid = false, required, placeh
       const e164 = toE164(v, country);
       if (e164) {
         const split = splitPhone(e164);
-        setCountry(split.country);
+        setManualCountry(split.country);
         setNational(split.national);
         onChange?.(e164);
         return;
@@ -79,7 +82,7 @@ export function PhoneInput({ id, defaultValue, invalid = false, required, placeh
           value={country}
           onChange={(e) => {
             const cc = e.target.value as CountryCode;
-            setCountry(cc);
+            setManualCountry(cc);
             onChange?.(valueOf(national, cc));
           }}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"

@@ -2,41 +2,110 @@
 
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CITY_CENTERS, CONGO_CITIES, type CongoCity } from "#/constants/geography";
+import {
+  ALL_CITIES,
+  CITY_CENTERS,
+  DEFAULT_CITY_BY_COUNTRY,
+  type SupportedCity,
+  type SupportedCountry,
+} from "#/constants/geography";
 import { useLocationPicker } from "../hooks/useLocationPicker";
 import type { MapsConfig } from "../types/onboarding.types";
 import { LocationMap } from "./LocationMap";
 
-type Props = { maps: MapsConfig | null; city: string; error?: string; onChange: () => void };
+type Props = {
+  maps: MapsConfig | null;
+  countryCode: SupportedCountry;
+  city: string;
+  addressLine: string;
+  error?: string;
+  onChange: () => void;
+};
 
-const isCity = (v: string): v is CongoCity => (CONGO_CITIES as readonly string[]).includes(v);
+const isCity = (v: string): v is SupportedCity => (ALL_CITIES as readonly string[]).includes(v);
 
 /**
- * Position GPS de l'établissement (obligatoire pour l'API : distances et rayon de livraison), au choix :
- * recherche d'adresse sur la carte, repère posé ou glissé sur la carte, ou coordonnées saisies à la main.
- * Sans clé Google Maps (ou carte refusée), seule la saisie reste proposée.
+ * Position GPS de l'établissement (Congo CG / Cameroun CM), au choix :
+ * recherche d'adresse sur la carte, géocodage automatique via l'API, repère posé ou glissé, ou coordonnées manuelles.
+ * Si les coordonnées restent vides, le backend géocode automatiquement l'adresse à l'inscription.
  */
-export function LocationField({ maps, city, error, onChange }: Props) {
+export function LocationField({ maps, countryCode, city, addressLine, error, onChange }: Props) {
   const { t } = useTranslation();
   const [mapFailed, setMapFailed] = useState(false);
+  const [geocoding, setGeocoding] = useState(false);
+  const [geocodeStatus, setGeocodeStatus] = useState<"idle" | "error">("idle");
   const withMap = maps !== null && !mapFailed;
   const { coords, point, follow, manual, toggleManual, setPoint, setManualValue } = useLocationPicker(onChange, maps === null);
   const showManual = manual || !withMap;
 
-  // Objet stable par ville (évite de recentrer la carte à chaque rendu)
+  // Objet stable par pays + ville (évite de recentrer la carte à chaque rendu)
   const area = useMemo(() => {
-    const c = CITY_CENTERS[isCity(city) ? city : "Brazzaville"];
+    const fallbackCity = DEFAULT_CITY_BY_COUNTRY[countryCode];
+    const c = CITY_CENTERS[isCity(city) ? city : fallbackCity];
     return { center: { lat: c.latitude, lng: c.longitude }, radiusM: c.radiusKm * 1000 };
-  }, [city]);
+  }, [countryCode, city]);
+
+  const handleGeocode = async () => {
+    const addr = addressLine.trim();
+    if (!addr) return;
+    setGeocoding(true);
+    setGeocodeStatus("idle");
+    try {
+      const q = new URLSearchParams({ address: addr, countryCode });
+      if (city) q.set("city", city);
+      const res = await fetch(`/api/partenaire/geocode?${q.toString()}`);
+      if (!res.ok) {
+        setGeocodeStatus("error");
+        return;
+      }
+      const data = (await res.json()) as { latitude?: number; longitude?: number };
+      if (typeof data.latitude === "number" && typeof data.longitude === "number") {
+        setPoint(data.latitude, data.longitude);
+      } else {
+        setGeocodeStatus("error");
+      }
+    } catch {
+      setGeocodeStatus("error");
+    } finally {
+      setGeocoding(false);
+    }
+  };
+
+  const defaultCenter = CITY_CENTERS[DEFAULT_CITY_BY_COUNTRY[countryCode]];
 
   return (
     <div className="sm:col-span-2">
-      <p className="mb-2 text-sm font-semibold">{t("onboarding.location.label")}</p>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-semibold">{t("onboarding.location.label")}</p>
+        {addressLine.trim().length >= 3 && (
+          <button
+            type="button"
+            disabled={geocoding}
+            onClick={() => void handleGeocode()}
+            className="link-underline text-xs font-medium text-brand disabled:opacity-50"
+          >
+            {geocoding ? t("onboarding.location.geocoding") : t("onboarding.location.geocode_button")}
+          </button>
+        )}
+      </div>
       <div className={`rounded-2xl border bg-surface p-4 sm:p-5 ${error ? "border-danger" : "border-transparent"}`}>
         {withMap ? (
-          <LocationMap maps={maps} center={area.center} radiusM={area.radiusM} point={point} follow={follow} onPick={setPoint} onUnavailable={() => setMapFailed(true)} />
+          <LocationMap
+            maps={maps}
+            countryCode={countryCode}
+            center={area.center}
+            radiusM={area.radiusM}
+            point={point}
+            follow={follow}
+            onPick={setPoint}
+            onUnavailable={() => setMapFailed(true)}
+          />
         ) : (
           <p className="text-[13px] text-muted">{maps && mapFailed ? t("onboarding.location.map_unavailable") : t("onboarding.location.manual_only")}</p>
+        )}
+
+        {geocodeStatus === "error" && (
+          <p className="mt-2 text-[13px] text-danger">{t("onboarding.location.search_error")}</p>
         )}
 
         {withMap && (
@@ -54,7 +123,11 @@ export function LocationField({ maps, city, error, onChange }: Props) {
                 name={key}
                 inputMode="decimal"
                 maxLength={12}
-                placeholder={key === "latitude" ? "-4.263600" : "15.242900"}
+                placeholder={
+                  key === "latitude"
+                    ? defaultCenter.latitude.toFixed(6)
+                    : defaultCenter.longitude.toFixed(6)
+                }
                 value={coords[key]}
                 onChange={(e) => setManualValue(key, e.target.value)}
                 className="mt-1.5 block h-11 w-full rounded-xl border border-ink/20 bg-paper px-3 text-[15px] text-ink tabular-nums focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none"

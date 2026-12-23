@@ -2,11 +2,13 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
+import type { SupportedCountry } from "#/constants/geography";
 import type { MapsConfig } from "../types/onboarding.types";
 import { latLngOf, loadGoogleMaps, type GMap, type GMarker, type GoogleNS, type LatLngLiteral, type PlacePrediction } from "../utils/googleMaps";
 
 type Props = {
   maps: MapsConfig;
+  countryCode: SupportedCountry;
   /** Centre de la ville choisie (la carte s'y place tant qu'aucun repère n'est posé). */
   center: LatLngLiteral;
   /** Rayon de la ville (m) : les résultats de recherche proches sont privilégiés. */
@@ -27,7 +29,7 @@ const PLACE_ZOOM = 18;
  * Carte Google de l'inscription resto : rechercher une adresse ou un lieu, toucher la carte pour poser le repère,
  * le glisser pour l'ajuster. « cooperative » : sur téléphone, un seul doigt fait défiler la page, deux déplacent la carte.
  */
-export function LocationMap({ maps, center, radiusM, point, follow, onPick, onUnavailable }: Props) {
+export function LocationMap({ maps, countryCode, center, radiusM, point, follow, onPick, onUnavailable }: Props) {
   const { t, i18n } = useTranslation();
   const elRef = useRef<HTMLDivElement>(null);
   const [g, setG] = useState<GoogleNS | null>(null);
@@ -41,14 +43,14 @@ export function LocationMap({ maps, center, radiusM, point, follow, onPick, onUn
     onUnavailableRef.current = onUnavailable;
   });
   // Le nonce change à chaque rendu serveur : seul le premier sert à charger le script
-  const init = useRef({ ...maps, center, language: i18n.language });
+  const init = useRef({ ...maps, center, countryCode, language: i18n.language });
 
   useEffect(() => {
-    const { apiKey, mapId, nonce, center: c, language } = init.current;
+    const { apiKey, mapId, nonce, center: c, countryCode: initCountry, language } = init.current;
     let cancelled = false;
     // Clé refusée par Google (domaine non autorisé, API non activée) : rappel global de la Maps JavaScript API
     (window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => onUnavailableRef.current();
-    loadGoogleMaps(apiKey, language, nonce)
+    loadGoogleMaps(apiKey, language, nonce, initCountry)
       .then((google) => {
         if (cancelled || !elRef.current) return;
         const map = new google.maps.Map(elRef.current, {
@@ -125,7 +127,7 @@ export function LocationMap({ maps, center, radiusM, point, follow, onPick, onUn
 
   return (
     <div className="space-y-3">
-      {g && <PlaceSearch google={g} center={center} radiusM={radiusM} onPlace={goTo} />}
+      {g && <PlaceSearch google={g} countryCode={countryCode} center={center} radiusM={radiusM} onPlace={goTo} />}
       <div
         ref={elRef}
         role="region"
@@ -137,10 +139,10 @@ export function LocationMap({ maps, center, radiusM, point, follow, onPick, onUn
   );
 }
 
-type SearchProps = { google: GoogleNS; center: LatLngLiteral; radiusM: number; onPlace: (p: LatLngLiteral) => void };
+type SearchProps = { google: GoogleNS; countryCode: SupportedCountry; center: LatLngLiteral; radiusM: number; onPlace: (p: LatLngLiteral) => void };
 
-/** Recherche d'adresse ou de lieu (Places API « New »), limitée au Congo et orientée vers la ville choisie. */
-function PlaceSearch({ google, center, radiusM, onPlace }: SearchProps) {
+/** Recherche d'adresse ou de lieu (Places API « New »), limitée au pays choisi et orientée vers la ville choisie. */
+function PlaceSearch({ google, countryCode, center, radiusM, onPlace }: SearchProps) {
   const { t, i18n } = useTranslation();
   const listId = useId();
   const [query, setQuery] = useState("");
@@ -165,7 +167,7 @@ function PlaceSearch({ google, center, radiusM, onPlace }: SearchProps) {
         const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
           input,
           sessionToken: session.current,
-          includedRegionCodes: ["cg"],
+          includedRegionCodes: [countryCode.toLowerCase()],
           locationBias: { center, radius: radiusM },
           language: i18n.language,
         });
@@ -183,7 +185,7 @@ function PlaceSearch({ google, center, radiusM, onPlace }: SearchProps) {
       stale = true;
       clearTimeout(timer);
     };
-  }, [query, google, center, radiusM, i18n.language]);
+  }, [query, google, countryCode, center, radiusM, i18n.language]);
 
   const choose = async (p: PlacePrediction) => {
     picked.current = p.text.text;
