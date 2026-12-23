@@ -22,7 +22,7 @@ const securityHeaders = [
 /** Domaines autorisés à appeler les Server Actions derrière un proxy/CDN (contrôle CSRF). */
 const allowedOrigins = (process.env.SERVER_ACTIONS_ALLOWED_ORIGINS ?? "")
   .split(",")
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/^https?:\/\//i, "").replace(/\/.*$/, ""))
   .filter(Boolean);
 
 const nextConfig: NextConfig = {

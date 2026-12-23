@@ -4,8 +4,9 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 
 /**
- * Configuration serveur validée au démarrage (OWASP A02 — Security Misconfiguration).
- * Une configuration invalide fait échouer le démarrage plutôt que de tourner en mode dégradé.
+ * Configuration serveur validée (OWASP A02 — Security Misconfiguration).
+ * Évaluée paresseusement au premier accès afin que les runtimes serverless (Cloudflare Workers / OpenNext)
+ * aient le temps d'injecter `process.env` lors du traitement de la requête.
  */
 const envSchema = z
   .object({
@@ -30,33 +31,50 @@ const envSchema = z
     /** Identifiant de style de carte (requis pour les repères avancés) ; « DEMO_MAP_ID » pour les essais. */
     GOOGLE_MAPS_MAP_ID: z.string().regex(/^[\w-]{1,64}$/).default("DEMO_MAP_ID"),
   })
-  .superRefine((env, ctx) => {
+  .superRefine((cfg, ctx) => {
     // OWASP A04 — Cryptographic Failures : jamais d'appel en clair vers l'API en production
-    if (env.NODE_ENV === "production" && !env.MBOA_API_BASE_URL.startsWith("https://")) {
+    if (cfg.NODE_ENV === "production" && !cfg.MBOA_API_BASE_URL.startsWith("https://")) {
       ctx.addIssue({ code: "custom", path: ["MBOA_API_BASE_URL"], message: "HTTPS obligatoire en production" });
     }
     // OWASP A07 : une clé de session aléatoire par démarrage déconnecterait tout le monde à chaque déploiement
-    if (env.NODE_ENV === "production" && !env.SESSION_SECRET) {
+    if (cfg.NODE_ENV === "production" && !cfg.SESSION_SECRET) {
       ctx.addIssue({ code: "custom", path: ["SESSION_SECRET"], message: "SESSION_SECRET obligatoire en production" });
     }
   });
 
 export type ServerEnv = z.infer<typeof envSchema>;
 
-export const env: ServerEnv = envSchema.parse({
-  NODE_ENV: process.env.NODE_ENV,
-  MBOA_API_BASE_URL: process.env.MBOA_API_BASE_URL || undefined,
-  MBOA_API_TIMEOUT_MS: process.env.MBOA_API_TIMEOUT_MS || undefined,
-  TRUSTED_PROXY_HOPS: process.env.TRUSTED_PROXY_HOPS || undefined,
-  SESSION_SECRET: process.env.SESSION_SECRET || undefined,
-  PANEL_PROXY_SECRET: process.env.PANEL_PROXY_SECRET || undefined,
-  MERCHANT_PLATFORM_URL: process.env.MERCHANT_PLATFORM_URL || undefined,
-  FLEET_PANEL_URL: process.env.FLEET_PANEL_URL || undefined,
-  GOOGLE_MAPS_API_KEY: process.env.GOOGLE_MAPS_API_KEY || undefined,
-  GOOGLE_MAPS_MAP_ID: process.env.GOOGLE_MAPS_MAP_ID || undefined,
+let cachedEnv: ServerEnv | null = null;
+let cachedEphemeralSecret: string | null = null;
+
+const readEnv = (): ServerEnv => {
+  if (cachedEnv) return cachedEnv;
+  cachedEnv = envSchema.parse({
+    NODE_ENV: process.env.NODE_ENV,
+    MBOA_API_BASE_URL: process.env.MBOA_API_BASE_URL || undefined,
+    MBOA_API_TIMEOUT_MS: process.env.MBOA_API_TIMEOUT_MS || undefined,
+    TRUSTED_PROXY_HOPS: process.env.TRUSTED_PROXY_HOPS || undefined,
+    SESSION_SECRET: process.env.SESSION_SECRET || undefined,
+    PANEL_PROXY_SECRET: process.env.PANEL_PROXY_SECRET || undefined,
+    MERCHANT_PLATFORM_URL: process.env.MERCHANT_PLATFORM_URL || undefined,
+    FLEET_PANEL_URL: process.env.FLEET_PANEL_URL || undefined,
+    GOOGLE_MAPS_API_KEY: process.env.GOOGLE_MAPS_API_KEY || undefined,
+    GOOGLE_MAPS_MAP_ID: process.env.GOOGLE_MAPS_MAP_ID || undefined,
+  });
+  return cachedEnv;
+};
+
+export const env: ServerEnv = new Proxy({} as ServerEnv, {
+  get(_target, prop: keyof ServerEnv) {
+    return readEnv()[prop];
+  },
 });
 
-export const isProduction = env.NODE_ENV === "production";
+export const isProduction = process.env.NODE_ENV === "production";
 
 /** En développement sans SESSION_SECRET : clé éphémère (les sessions tombent au redémarrage). */
-export const sessionSecret = env.SESSION_SECRET ?? randomBytes(32).toString("base64");
+export const getSessionSecret = (): string => {
+  if (env.SESSION_SECRET) return env.SESSION_SECRET;
+  cachedEphemeralSecret ??= randomBytes(32).toString("base64");
+  return cachedEphemeralSecret;
+};

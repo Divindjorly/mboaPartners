@@ -2,7 +2,7 @@ import "server-only";
 
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { isProduction, sessionSecret } from "#/config/env";
+import { getSessionSecret, isProduction } from "#/config/env";
 import { SESSION_TTL_SECONDS } from "#/constants/partner";
 import { PARTNER_TYPES, type PartnerSession, type PartnerType } from "#/types/partner.types";
 
@@ -13,11 +13,15 @@ import { PARTNER_TYPES, type PartnerSession, type PartnerType } from "#/types/pa
  */
 const COOKIE_NAME = isProduction ? "__Host-mboa_session" : "mboa_session";
 const AAD = Buffer.from("mboa-partner-session-v1");
-const key = createHash("sha256").update(sessionSecret).digest();
+let cachedKey: Buffer | null = null;
+const getKey = (): Buffer => {
+  cachedKey ??= createHash("sha256").update(getSessionSecret()).digest();
+  return cachedKey;
+};
 
 const seal = (session: PartnerSession): string => {
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const cipher = createCipheriv("aes-256-gcm", getKey(), iv);
   cipher.setAAD(AAD);
   const body = Buffer.concat([cipher.update(JSON.stringify(session), "utf8"), cipher.final()]);
   return Buffer.concat([iv, cipher.getAuthTag(), body]).toString("base64url");
@@ -33,7 +37,7 @@ const unseal = (token: string): PartnerSession | null => {
   try {
     const raw = Buffer.from(token, "base64url");
     if (raw.length < 29 || raw.length > 4096) return null;
-    const decipher = createDecipheriv("aes-256-gcm", key, raw.subarray(0, 12));
+    const decipher = createDecipheriv("aes-256-gcm", getKey(), raw.subarray(0, 12));
     decipher.setAAD(AAD);
     decipher.setAuthTag(raw.subarray(12, 28));
     const json = Buffer.concat([decipher.update(raw.subarray(28)), decipher.final()]).toString("utf8");
