@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { env } from "#/config/env";
+import { detectCountryFromHeaders } from "#/constants/geography";
 import { getT, resolveLocale } from "#/i18n/server";
 import { RestaurantSignupView } from "#/modules/onboarding/views/RestaurantSignupView";
 
@@ -11,8 +12,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/inscriptio
 
 export default async function RestaurantSignupPage({ params }: PageProps<"/[lang]/inscription/restaurant">) {
   const lang = await resolveLocale(params);
+  const reqHeaders = await headers();
+  const initialCountry = detectCountryFromHeaders(reqHeaders);
   const maps = env.GOOGLE_MAPS_API_KEY
-    ? { apiKey: env.GOOGLE_MAPS_API_KEY, mapId: env.GOOGLE_MAPS_MAP_ID, nonce: (await headers()).get("x-nonce") ?? undefined }
+    ? { apiKey: env.GOOGLE_MAPS_API_KEY, mapId: env.GOOGLE_MAPS_MAP_ID, nonce: reqHeaders.get("x-nonce") ?? undefined }
     : null;
-  return <RestaurantSignupView lang={lang} maps={maps} />;
+  return <RestaurantSignupView lang={lang} maps={maps} initialCountry={initialCountry} />;
 }

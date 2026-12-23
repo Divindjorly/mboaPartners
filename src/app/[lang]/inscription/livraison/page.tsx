@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { detectCountryFromHeaders } from "#/constants/geography";
 import { getT, resolveLocale } from "#/i18n/server";
 import { DeliveryCompanySignupView } from "#/modules/onboarding/views/DeliveryCompanySignupView";
 
@@ -9,5 +11,6 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/inscriptio
 
 export default async function DeliveryCompanySignupPage({ params }: PageProps<"/[lang]/inscription/livraison">) {
   const lang = await resolveLocale(params);
-  return <DeliveryCompanySignupView lang={lang} />;
+  const initialCountry = detectCountryFromHeaders(await headers());
+  return <DeliveryCompanySignupView lang={lang} initialCountry={initialCountry} />;
 }

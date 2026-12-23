@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ALL_CITIES,
   CITY_CENTERS,
   DEFAULT_CITY_BY_COUNTRY,
+  isInCountryBounds,
   type SupportedCity,
   type SupportedCountry,
 } from "#/constants/geography";
@@ -35,8 +36,16 @@ export function LocationField({ maps, countryCode, city, addressLine, error, onC
   const [geocoding, setGeocoding] = useState(false);
   const [geocodeStatus, setGeocodeStatus] = useState<"idle" | "error">("idle");
   const withMap = maps !== null && !mapFailed;
-  const { coords, point, follow, manual, toggleManual, setPoint, setManualValue } = useLocationPicker(onChange, maps === null);
+  const { coords, point, follow, manual, toggleManual, setPoint, resetPoint, setManualValue } = useLocationPicker(onChange, maps === null);
   const showManual = manual || !withMap;
+
+  useEffect(() => {
+    if (!point) return;
+    if (!isInCountryBounds(countryCode, { latitude: point.lat, longitude: point.lng })) {
+      resetPoint();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countryCode]);
 
   // Objet stable par pays + ville (évite de recentrer la carte à chaque rendu)
   const area = useMemo(() => {

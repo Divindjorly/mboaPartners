@@ -13,9 +13,15 @@ import { FormFooter } from "./FormFooter";
 import { PasswordFields } from "./PasswordFields";
 import { PayoutFields } from "./PayoutFields";
 
-export function DeliveryCompanyForm({ onSuccess }: { onSuccess: (email: string) => void }) {
+export function DeliveryCompanyForm({
+  onSuccess,
+  initialCountry = "CG",
+}: {
+  onSuccess: (email: string) => void;
+  initialCountry?: SupportedCountry;
+}) {
   const { t } = useTranslation();
-  const [countryCode, setCountryCode] = useState<SupportedCountry>("CG");
+  const [countryCode, setCountryCode] = useState<SupportedCountry>(initialCountry);
   const [city, setCity] = useState("");
   const { handleSubmit, pending, fieldErrors: e, serverError, clearError, hasClientErrors } = useRegisterDeliveryCompany(onSuccess);
   const err = (name: string) => translateFieldError(t, e[name]);

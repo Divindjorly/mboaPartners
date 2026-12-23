@@ -39,6 +39,7 @@ export const useLocationPicker = (onChange: () => void, manualByDefault: boolean
     follow,
     toggleManual: () => setManual((m) => !m),
     setPoint,
+    resetPoint: () => update({ latitude: "", longitude: "" }),
     setManualValue,
   };
 };

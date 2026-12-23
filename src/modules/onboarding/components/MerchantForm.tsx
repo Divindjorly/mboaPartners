@@ -16,9 +16,17 @@ import { PasswordFields } from "./PasswordFields";
 import { PayoutFields } from "./PayoutFields";
 import type { MapsConfig } from "../types/onboarding.types";
 
-export function MerchantForm({ onSuccess, maps }: { onSuccess: (email: string) => void; maps: MapsConfig | null }) {
+export function MerchantForm({
+  onSuccess,
+  maps,
+  initialCountry = "CG",
+}: {
+  onSuccess: (email: string) => void;
+  maps: MapsConfig | null;
+  initialCountry?: SupportedCountry;
+}) {
   const { t } = useTranslation();
-  const [countryCode, setCountryCode] = useState<SupportedCountry>("CG");
+  const [countryCode, setCountryCode] = useState<SupportedCountry>(initialCountry);
   // Ville choisie : la carte s'y centre tant qu'aucun repère n'est posé
   const [city, setCity] = useState("");
   const [addressLine, setAddressLine] = useState("");

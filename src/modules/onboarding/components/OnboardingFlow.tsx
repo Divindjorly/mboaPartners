@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import type { SupportedCountry } from "#/constants/geography";
 import { EmailCodeStep } from "#/modules/auth/components/EmailCodeStep";
 import { useOnboardingFlow } from "../hooks/useOnboardingFlow";
 import type { MapsConfig, PartnerKind } from "../types/onboarding.types";
@@ -10,7 +11,15 @@ import { MerchantForm } from "./MerchantForm";
 /** 3e étape « Dossier » : elle se déroule dans l'espace partenaire, après la vérification. */
 const STEP_KEYS = ["form", "verify", "dossier"] as const;
 
-export function OnboardingFlow({ kind, maps = null }: { kind: PartnerKind; maps?: MapsConfig | null }) {
+export function OnboardingFlow({
+  kind,
+  maps = null,
+  initialCountry = "CG",
+}: {
+  kind: PartnerKind;
+  maps?: MapsConfig | null;
+  initialCountry?: SupportedCountry;
+}) {
   const { step, stepIndex, onSignedUp, onVerified } = useOnboardingFlow();
 
   return (
@@ -18,7 +27,11 @@ export function OnboardingFlow({ kind, maps = null }: { kind: PartnerKind; maps?
       <Stepper current={stepIndex} />
       <div className="mt-6 sm:mt-10">
         {step.name === "form" &&
-          (kind === "restaurant" ? <MerchantForm onSuccess={onSignedUp} maps={maps} /> : <DeliveryCompanyForm onSuccess={onSignedUp} />)}
+          (kind === "restaurant" ? (
+            <MerchantForm onSuccess={onSignedUp} maps={maps} initialCountry={initialCountry} />
+          ) : (
+            <DeliveryCompanyForm onSuccess={onSignedUp} initialCountry={initialCountry} />
+          ))}
         {step.name === "verify" && <EmailCodeStep email={step.email} onVerified={onVerified} />}
       </div>
     </div>

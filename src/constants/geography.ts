@@ -93,6 +93,17 @@ export const CITY_CENTERS: Record<SupportedCity, { countryCode: SupportedCountry
 export const countryOfCity = (city: string): SupportedCountry | null =>
   city in CITY_CENTERS ? CITY_CENTERS[city as SupportedCity].countryCode : null;
 
+/** Détecte le pays initial depuis les en-têtes HTTP (Cloudflare `cf-ipcountry`, `x-country-code`). */
+export const detectCountryFromHeaders = (h: Pick<Headers, "get">): SupportedCountry => {
+  const candidates = [h.get("x-country-code"), h.get("cf-ipcountry"), h.get("x-vercel-ip-country")];
+  for (const raw of candidates) {
+    const code = raw?.trim().toUpperCase();
+    if (code === "CM") return "CM";
+    if (code === "CG") return "CG";
+  }
+  return "CG";
+};
+
 export const isInCountryBounds = (country: SupportedCountry, point: { latitude: number; longitude: number }) => {
   const b = COUNTRY_BOUNDS[country];
   return (

@@ -127,7 +127,7 @@ export function LocationMap({ maps, countryCode, center, radiusM, point, follow,
 
   return (
     <div className="space-y-3">
-      {g && <PlaceSearch google={g} countryCode={countryCode} center={center} radiusM={radiusM} onPlace={goTo} />}
+      {g && <PlaceSearch key={countryCode} google={g} countryCode={countryCode} center={center} radiusM={radiusM} onPlace={goTo} />}
       <div
         ref={elRef}
         role="region"
