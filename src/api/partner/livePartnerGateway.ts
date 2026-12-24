@@ -69,6 +69,10 @@ export const livePartnerGateway: PartnerGateway = {
         addressLine: data.addressLine,
         city: data.city,
         countryCode: data.countryCode,
+        // Envoyées seulement si connues : l'API refuse les clés inattendues
+        ...(data.latitude !== undefined && data.longitude !== undefined
+          ? { latitude: data.latitude, longitude: data.longitude }
+          : {}),
         managerFirstName: data.managerFirstName,
         managerLastName: data.managerLastName,
         managerPhone: data.managerPhone,

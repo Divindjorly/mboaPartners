@@ -7,22 +7,27 @@ import { PhoneInput } from "#/components/ui/PhoneInput";
 import { countryOfCity, type SupportedCountry } from "#/constants/geography";
 import { translateFieldError } from "#/i18n/translateError";
 import { useRegisterDeliveryCompany } from "../hooks/useRegisterDeliveryCompany";
+import type { MapsConfig } from "../types/onboarding.types";
 import { CitySelect } from "./CitySelect";
 import { CountrySelect } from "./CountrySelect";
 import { FormFooter } from "./FormFooter";
+import { LocationField } from "./LocationField";
 import { PasswordFields } from "./PasswordFields";
 import { PayoutFields } from "./PayoutFields";
 
 export function DeliveryCompanyForm({
   onSuccess,
+  maps = null,
   initialCountry = "CG",
 }: {
   onSuccess: (email: string) => void;
+  maps?: MapsConfig | null;
   initialCountry?: SupportedCountry;
 }) {
   const { t } = useTranslation();
   const [countryCode, setCountryCode] = useState<SupportedCountry>(initialCountry);
   const [city, setCity] = useState("");
+  const [addressLine, setAddressLine] = useState("");
   const { handleSubmit, pending, fieldErrors: e, serverError, clearError, hasClientErrors } = useRegisterDeliveryCompany(onSuccess);
   const err = (name: string) => translateFieldError(t, e[name]);
   const on = (name: string) => () => clearError(name);
@@ -57,7 +62,10 @@ export function DeliveryCompanyForm({
                 : t("onboarding.fields.headOfficeAddress_placeholder")
             }
             invalid={!!e.addressLine}
-            onChange={on("addressLine")}
+            onChange={(ev) => {
+              setAddressLine(ev.target.value);
+              clearError("addressLine");
+            }}
             required
           />
         </Field>
@@ -71,6 +79,7 @@ export function DeliveryCompanyForm({
             }
             clearError("countryCode");
             clearError("city");
+            clearError("latitude");
           }}
         />
         <CitySelect
@@ -80,6 +89,19 @@ export function DeliveryCompanyForm({
           onChange={(value) => {
             setCity(value);
             clearError("city");
+            clearError("latitude");
+          }}
+        />
+        <LocationField
+          maps={maps}
+          countryCode={countryCode}
+          city={city}
+          addressLine={addressLine}
+          label={t("onboarding.location.label_company")}
+          error={err("latitude") ?? err("longitude")}
+          onChange={() => {
+            clearError("latitude");
+            clearError("longitude");
           }}
         />
         <Field id="contactPhone" label={t("onboarding.fields.contactPhone")} error={err("contactPhone")}>

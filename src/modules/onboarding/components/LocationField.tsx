@@ -21,6 +21,8 @@ type Props = {
   addressLine: string;
   error?: string;
   onChange: () => void;
+  /** Titre du bloc ; par défaut « Position de l'établissement ». */
+  label?: string;
 };
 
 const isCity = (v: string): v is SupportedCity => (ALL_CITIES as readonly string[]).includes(v);
@@ -30,7 +32,7 @@ const isCity = (v: string): v is SupportedCity => (ALL_CITIES as readonly string
  * recherche d'adresse sur la carte, géocodage automatique via l'API, repère posé ou glissé, ou coordonnées manuelles.
  * Si les coordonnées restent vides, le backend géocode automatiquement l'adresse à l'inscription.
  */
-export function LocationField({ maps, countryCode, city, addressLine, error, onChange }: Props) {
+export function LocationField({ maps, countryCode, city, addressLine, error, onChange, label }: Props) {
   const { t } = useTranslation();
   const [mapFailed, setMapFailed] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
@@ -85,7 +87,7 @@ export function LocationField({ maps, countryCode, city, addressLine, error, onC
   return (
     <div className="sm:col-span-2">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-semibold">{t("onboarding.location.label")}</p>
+        <p className="text-sm font-semibold">{label ?? t("onboarding.location.label")}</p>
         {addressLine.trim().length >= 3 && (
           <button
             type="button"

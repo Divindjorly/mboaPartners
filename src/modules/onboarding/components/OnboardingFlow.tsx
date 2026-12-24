@@ -30,7 +30,7 @@ export function OnboardingFlow({
           (kind === "restaurant" ? (
             <MerchantForm onSuccess={onSignedUp} maps={maps} initialCountry={initialCountry} />
           ) : (
-            <DeliveryCompanyForm onSuccess={onSignedUp} initialCountry={initialCountry} />
+            <DeliveryCompanyForm onSuccess={onSignedUp} maps={maps} initialCountry={initialCountry} />
           ))}
         {step.name === "verify" && <EmailCodeStep email={step.email} onVerified={onVerified} />}
       </div>

@@ -119,6 +119,29 @@ export const payoutOf = (d: PayoutInput & { payoutHolder: string }) =>
     ? { method: "MOBILE_MONEY" as const, operator: d.payoutOperator as "MTN" | "AIRTEL" | "ORANGE", phone: toE164(d.payoutPhone ?? "") ?? d.payoutPhone ?? "", holder: d.payoutHolder }
     : { method: "BANK" as const, bankName: (d.bankName ?? "").trim(), rib: cleanRib(d.rib ?? ""), holder: d.payoutHolder };
 
+/** Position facultative : latitude et longitude ensemble, dans le pays puis près de la ville choisie. */
+const checkPosition = (
+  d: { latitude?: number; longitude?: number; countryCode: (typeof SUPPORTED_COUNTRIES)[number]; city: (typeof ALL_CITIES)[number] },
+  ctx: z.RefinementCtx,
+) => {
+  const hasLat = d.latitude !== undefined;
+  const hasLng = d.longitude !== undefined;
+  if (hasLat !== hasLng) {
+    ctx.addIssue({ code: "custom", path: [hasLat ? "longitude" : "latitude"], message: "validation.coordinates_required" });
+    return;
+  }
+  if (d.latitude !== undefined && d.longitude !== undefined && Number.isFinite(d.latitude) && Number.isFinite(d.longitude)) {
+    const point = { latitude: d.latitude, longitude: d.longitude };
+    if (!isInCountryBounds(d.countryCode, point)) {
+      ctx.addIssue({ code: "custom", path: ["latitude"], message: "validation.out_of_country" });
+      return;
+    }
+    if (!isInCity(d.city, point)) {
+      ctx.addIssue({ code: "custom", path: ["latitude"], message: "validation.far_from_city" });
+    }
+  }
+};
+
 /** Confirmation et absence du numéro dans le mot de passe. */
 const checkPassword = (
   data: { password: string; confirmPassword: string; loginPhone: string },
@@ -146,6 +169,8 @@ export const deliveryCompanySchema = z
     addressLine: requiredText(255),
     countryCode,
     city,
+    latitude: optionalCoordinate(SERVICE_BOUNDS.latitude),
+    longitude: optionalCoordinate(SERVICE_BOUNDS.longitude),
     managerFirstName: requiredText(100),
     managerLastName: requiredText(100),
     managerPhone: phoneField,
@@ -162,7 +187,9 @@ export const deliveryCompanySchema = z
     const cityCountry = countryOfCity(d.city);
     if (cityCountry && cityCountry !== d.countryCode) {
       ctx.addIssue({ code: "custom", path: ["city"], message: "validation.city" });
+      return;
     }
+    checkPosition(d, ctx);
   })
   .superRefine((d, ctx) => checkPayout(d, ctx), { when: () => true });
 
@@ -200,22 +227,7 @@ export const merchantSchema = z
     if (cityCountry && cityCountry !== d.countryCode) {
       ctx.addIssue({ code: "custom", path: ["city"], message: "validation.city" });
     }
-    const hasLat = d.latitude !== undefined;
-    const hasLng = d.longitude !== undefined;
-    if (hasLat !== hasLng) {
-      ctx.addIssue({ code: "custom", path: [hasLat ? "longitude" : "latitude"], message: "validation.coordinates_required" });
-      return;
-    }
-    if (d.latitude !== undefined && d.longitude !== undefined && Number.isFinite(d.latitude) && Number.isFinite(d.longitude)) {
-      const point = { latitude: d.latitude, longitude: d.longitude };
-      if (!isInCountryBounds(d.countryCode, point)) {
-        ctx.addIssue({ code: "custom", path: ["latitude"], message: "validation.out_of_country" });
-        return;
-      }
-      if (!isInCity(d.city, point)) {
-        ctx.addIssue({ code: "custom", path: ["latitude"], message: "validation.far_from_city" });
-      }
-    }
+    checkPosition(d, ctx);
   })
   .superRefine((d, ctx) => checkPayout(d, ctx), { when: () => true });
 
