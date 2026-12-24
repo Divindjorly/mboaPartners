@@ -8,12 +8,12 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "audit:prod": "npm audit --omit=dev --audit-level=moderate",
-    "check": "npm run typecheck && npm run lint && npm run audit:prod",
-    "audit:responsive": "node scripts/responsive-audit.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "sh scripts/cf-deploy.sh",
+    "audit:prod": "npm audit --omit=dev --audit-level=moderate",
+    "check": "npm run typecheck && npm run lint && npm run audit:prod",
+    "audit:responsive": "node scripts/responsive-audit.mjs",
     "test": "vitest run"
   },
   "dependencies": {

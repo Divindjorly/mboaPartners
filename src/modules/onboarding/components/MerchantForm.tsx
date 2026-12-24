@@ -5,19 +5,31 @@ import { useTranslation } from "react-i18next";
 import { Checkbox, Field, FormSection, Input, Select } from "#/components/ui/Form";
 import { PhoneInput } from "#/components/ui/PhoneInput";
 import { BUSINESS_TYPES } from "#/constants/businessTypes";
+import { countryOfCity, type SupportedCountry } from "#/constants/geography";
 import { translateFieldError } from "#/i18n/translateError";
 import { useRegisterMerchant } from "../hooks/useRegisterMerchant";
 import { CitySelect } from "./CitySelect";
+import { CountrySelect } from "./CountrySelect";
 import { FormFooter } from "./FormFooter";
 import { LocationField } from "./LocationField";
 import { PasswordFields } from "./PasswordFields";
 import { PayoutFields } from "./PayoutFields";
 import type { MapsConfig } from "../types/onboarding.types";
 
-export function MerchantForm({ onSuccess, maps }: { onSuccess: (email: string) => void; maps: MapsConfig | null }) {
+export function MerchantForm({
+  onSuccess,
+  maps,
+  initialCountry = "CG",
+}: {
+  onSuccess: (email: string) => void;
+  maps: MapsConfig | null;
+  initialCountry?: SupportedCountry;
+}) {
   const { t } = useTranslation();
+  const [countryCode, setCountryCode] = useState<SupportedCountry>(initialCountry);
   // Ville choisie : la carte s'y centre tant qu'aucun repère n'est posé
   const [city, setCity] = useState("");
+  const [addressLine, setAddressLine] = useState("");
   const {
     handleSubmit,
     pending,
@@ -52,7 +64,7 @@ export function MerchantForm({ onSuccess, maps }: { onSuccess: (email: string) =
         <Field id="phoneNumber" label={t("onboarding.fields.phoneNumber")} error={err("phoneNumber")} hint={t("onboarding.fields.login_phone_hint")}>
           <PhoneInput
             id="phoneNumber"
-           
+            preferredCountry={countryCode}
             invalid={!!e.phoneNumber}
             defaultValue={businessPhone}
             onChange={(v) => {
@@ -63,15 +75,54 @@ export function MerchantForm({ onSuccess, maps }: { onSuccess: (email: string) =
           />
         </Field>
         <Field id="email" label={t("onboarding.fields.email")} error={err("email")} hint={t("onboarding.fields.login_email_hint")}>
-          <Input id="email" type="email" autoComplete="email" maxLength={254} placeholder="contact@restaurant.cg" invalid={!!e.email} onChange={on("email")} required />
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            placeholder={countryCode === "CM" ? "contact@restaurant.cm" : "contact@restaurant.cg"}
+            invalid={!!e.email}
+            onChange={on("email")}
+            required
+          />
         </Field>
       </FormSection>
 
       <FormSection step={2} title={t("onboarding.sections.address.title")} description={t("onboarding.sections.address.description")}>
         <Field id="addressLine" label={t("onboarding.fields.addressLine")} error={err("addressLine")} className="sm:col-span-2" hint={t("onboarding.fields.addressLine_hint")}>
-          <Input id="addressLine" autoComplete="street-address" maxLength={255} placeholder={t("onboarding.fields.addressLine_placeholder")} invalid={!!e.addressLine} onChange={on("addressLine")} required />
+          <Input
+            id="addressLine"
+            autoComplete="street-address"
+            maxLength={255}
+            placeholder={
+              countryCode === "CM"
+                ? "Ex. Rue Joffre, Akwa, face immeuble Socar"
+                : t("onboarding.fields.addressLine_placeholder")
+            }
+            invalid={!!e.addressLine}
+            onChange={(ev) => {
+              setAddressLine(ev.target.value);
+              clearError("addressLine");
+            }}
+            required
+          />
         </Field>
+        <CountrySelect
+          value={countryCode}
+          error={err("countryCode")}
+          onChange={(nextCountry) => {
+            setCountryCode(nextCountry);
+            if (city && countryOfCity(city) !== nextCountry) {
+              setCity("");
+            }
+            clearError("countryCode");
+            clearError("city");
+            clearError("latitude");
+          }}
+        />
         <CitySelect
+          countryCode={countryCode}
+          value={city}
           error={err("city")}
           onChange={(value) => {
             setCity(value);
@@ -79,10 +130,11 @@ export function MerchantForm({ onSuccess, maps }: { onSuccess: (email: string) =
             clearError("latitude");
           }}
         />
-        <div className="hidden sm:block" />
         <LocationField
           maps={maps}
+          countryCode={countryCode}
           city={city}
+          addressLine={addressLine}
           error={err("latitude") ?? err("longitude")}
           onChange={() => {
             clearError("latitude");
@@ -96,7 +148,13 @@ export function MerchantForm({ onSuccess, maps }: { onSuccess: (email: string) =
           <Input id="legalName" maxLength={150} placeholder={t("onboarding.fields.legalName_placeholder")} invalid={!!e.legalName} onChange={on("legalName")} />
         </Field>
         <Field id="rccmNumber" label={t("onboarding.fields.rccmNumber")} optionalLabel={optional} error={err("rccmNumber")}>
-          <Input id="rccmNumber" maxLength={100} placeholder="CG-BZV-01-2024-B12-00000" invalid={!!e.rccmNumber} onChange={on("rccmNumber")} />
+          <Input
+            id="rccmNumber"
+            maxLength={100}
+            placeholder={countryCode === "CM" ? "CM-DLA-01-2024-B12-00000" : "CG-BZV-01-2024-B12-00000"}
+            invalid={!!e.rccmNumber}
+            onChange={on("rccmNumber")}
+          />
         </Field>
         <Field id="taxId" label={t("onboarding.fields.taxId")} optionalLabel={optional} error={err("taxId")}>
           <Input id="taxId" maxLength={100} placeholder="M2024000000000X" invalid={!!e.taxId} onChange={on("taxId")} />
@@ -116,7 +174,7 @@ export function MerchantForm({ onSuccess, maps }: { onSuccess: (email: string) =
           <input type="hidden" name="managerPhone" value={businessPhone} />
         ) : (
           <Field id="managerPhone" label={t("onboarding.fields.managerPhone")} error={err("managerPhone")} className="sm:col-span-2">
-            <PhoneInput id="managerPhone" invalid={!!e.managerPhone} onChange={on("managerPhone")} required />
+            <PhoneInput id="managerPhone" preferredCountry={countryCode} invalid={!!e.managerPhone} onChange={on("managerPhone")} required />
           </Field>
         )}
         {managerUsesBusinessPhone && e.managerPhone && !e.phoneNumber && (
@@ -126,7 +184,7 @@ export function MerchantForm({ onSuccess, maps }: { onSuccess: (email: string) =
       </FormSection>
 
       <FormSection step={5} title={t("onboarding.sections.payout.title")} description={t("onboarding.sections.payout.description")}>
-        <PayoutFields errors={e} onChange={clearError} />
+        <PayoutFields countryCode={countryCode} errors={e} onChange={clearError} />
       </FormSection>
 
       <FormFooter pending={pending} errors={e} serverError={serverError} hasClientErrors={hasClientErrors} onChange={clearError} />

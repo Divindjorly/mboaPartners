@@ -21,6 +21,13 @@ const toSignedIn = ({ ref, partnerType }: SignedIn): SignedIn => ({ ref, partner
 export const livePartnerGateway: PartnerGateway = {
   source: "api",
 
+  async geocodeAddress(ctx, params) {
+    const q = new URLSearchParams({ address: params.address });
+    if (params.city) q.set("city", params.city);
+    if (params.countryCode) q.set("countryCode", params.countryCode);
+    return mboaGet(MBOA_ENDPOINTS.geocode, ctx, undefined, `?${q.toString()}`);
+  },
+
   async signupMerchant(ctx, data) {
     return mboaPost<{ email: string }>(
       MBOA_ENDPOINTS.signupMerchant,
@@ -34,8 +41,10 @@ export const livePartnerGateway: PartnerGateway = {
         email: data.email,
         addressLine: data.addressLine,
         city: data.city,
-        latitude: data.latitude,
-        longitude: data.longitude,
+        countryCode: data.countryCode,
+        ...(data.latitude !== undefined && data.longitude !== undefined
+          ? { latitude: data.latitude, longitude: data.longitude }
+          : {}),
         managerFullName: data.managerFullName,
         managerPhone: data.managerPhone,
         payout: payoutOf(data),
@@ -43,6 +52,8 @@ export const livePartnerGateway: PartnerGateway = {
       },
       ctx,
       CONFLICT,
+      undefined,
+      data.countryCode,
     );
   },
 
@@ -57,6 +68,7 @@ export const livePartnerGateway: PartnerGateway = {
         contactEmail: data.contactEmail,
         addressLine: data.addressLine,
         city: data.city,
+        countryCode: data.countryCode,
         managerFirstName: data.managerFirstName,
         managerLastName: data.managerLastName,
         managerPhone: data.managerPhone,
@@ -66,6 +78,8 @@ export const livePartnerGateway: PartnerGateway = {
       },
       ctx,
       CONFLICT,
+      undefined,
+      data.countryCode,
     );
   },
 

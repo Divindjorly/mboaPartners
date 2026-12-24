@@ -17,6 +17,9 @@ const eslintConfig = defineConfig([
     ".wrangler/**",
     // Sortie locale de la CLI Netlify (déploiement)
     ".netlify/**",
+    // Sortie Cloudflare / OpenNext
+    ".open-next/**",
+    "cloudflare-env.d.ts",
   ]),
 ]);
 

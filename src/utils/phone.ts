@@ -47,8 +47,8 @@ export const examplePhone = (country: CountryCode) => getExampleNumber(country, 
 
 const flagOf = (country: string) => String.fromCodePoint(...[...country.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
 
-/** Congo d'abord, puis les pays voisins, puis tous les autres par ordre alphabétique (dans la langue de l'écran). */
-const FIRST: CountryCode[] = ["CG", "CD", "CM", "GA", "CF", "AO", "TD", "GQ"];
+/** Congo et Cameroun d'abord, puis les pays voisins, puis tous les autres par ordre alphabétique. */
+const FIRST: CountryCode[] = ["CG", "CM", "CD", "GA", "CF", "AO", "TD", "GQ"];
 
 export type PhoneCountry = { code: CountryCode; name: string; flag: string; dialCode: string };
 export const phoneCountries = (lang: string): PhoneCountry[] => {

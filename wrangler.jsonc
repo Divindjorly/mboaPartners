@@ -1,15 +1,27 @@
 {
-  // Hébergement Cloudflare Workers (déploiement manuel : npm run cf:deploy). Les secrets (SESSION_SECRET, clés…)
-  // se règlent avec `npx wrangler secret put NOM`, jamais dans ce fichier.
+  // Hébergement Cloudflare Workers (Worker « landingpage » : landing.mboaeat.tech). Déploiement : npm run cf:deploy
+  // (construit sans fichiers .env). keep_vars : les variables réglées dans le tableau de bord sont gardées.
+  // Secrets (SESSION_SECRET, PANEL_PROXY_SECRET, GOOGLE_MAPS_API_KEY) : npx wrangler secret put NOM.
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "mboa-partenaires",
-  "compatibility_date": "2026-12-15",
+  "name": "landingpage",
+  "compatibility_date": "2026-12-01",
+  // fetch_redirect_error : le client de l'API refuse les redirections (redirect: "error") ; sans ce drapeau,
+  // Cloudflare rejette cette valeur et chaque appel échoue (« Impossible de joindre Mboa »).
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mboa-partenaires" }],
-  "images": { "binding": "IMAGES" },
-  "observability": { "enabled": true },
-  // Réglages non secrets
-  "vars": { "MBOA_API_BASE_URL": "https://api.mboaeat.tech", "TRUST_CF_CONNECTING_IP": "true", "NEXT_TELEMETRY_DISABLED": "1", "FLEET_PANEL_URL": "https://mboa-flotte.mboa-admin.workers.dev", "MERCHANT_PLATFORM_URL": "https://mboadash.bokokoromel.workers.dev" }
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "keep_vars": true,
+  "vars": {
+    "MBOA_API_BASE_URL": "https://api.mboaeat.tech",
+    "TRUST_CF_CONNECTING_IP": "true",
+    "NEXT_TELEMETRY_DISABLED": "1",
+    "FLEET_PANEL_URL": "https://mboa-flotte.mboa-admin.workers.dev",
+    "MERCHANT_PLATFORM_URL": "https://mboadash.bokokoromel.workers.dev"
+  },
+  "observability": {
+    "enabled": true
+  }
 }

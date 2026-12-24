@@ -265,6 +265,7 @@
       "taxId_hint": "Numéro d'identification unique (impôts).",
       "headOfficeAddress": "Adresse du siège",
       "headOfficeAddress_placeholder": "Ex. 12 avenue de la Paix, Poto-Poto",
+      "countryCode": "Pays",
       "city": "Ville",
       "city_placeholder": "Choisir une ville",
       "contactPhone": "Téléphone de l'entreprise",
@@ -333,6 +334,8 @@
       "map_unavailable": "La carte n'a pas pu être chargée. Saisissez les coordonnées de l'établissement.",
       "manual_only": "Saisissez les coordonnées de l'établissement. Elles servent à calculer les distances de livraison.",
       "saved": "Position enregistrée",
+      "geocode_button": "Localiser automatiquement l'adresse",
+      "geocoding": "Localisation en cours…",
       "manual_show": "Saisir les coordonnées",
       "manual_hide": "Masquer la saisie des coordonnées",
       "manual_hint": "Dans Google Maps, faites un appui long sur l'établissement : les coordonnées s'affichent en haut (latitude, longitude).",
@@ -343,6 +346,10 @@
       "submit": "Envoyer ma demande",
       "submitting": "Envoi en cours…",
       "fix_fields": "Certains champs sont à corriger avant l'envoi."
+    },
+    "countries": {
+      "CG": "🇨🇬 Congo (+242)",
+      "CM": "🇨🇲 Cameroun (+237)"
     }
   },
   "errors_page": {
@@ -369,6 +376,7 @@
     "business_type": "Choisissez un type d'établissement.",
     "coordinates_required": "Position requise : placez l'établissement sur la carte ou saisissez ses coordonnées.",
     "out_of_congo": "Cette position est hors du Congo.",
+    "out_of_country": "Cette position est hors du pays sélectionné.",
     "password_min": "Au moins 12 caractères.",
     "password_max": "128 caractères maximum.",
     "password_common": "Ce mot de passe est trop courant. Choisissez-en un autre.",

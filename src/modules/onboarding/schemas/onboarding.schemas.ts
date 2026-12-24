@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { BUSINESS_TYPES } from "#/constants/businessTypes";
-import { CONGO_BOUNDS, CONGO_CITIES, isInCity } from "#/constants/geography";
+import {
+  ALL_CITIES,
+  countryOfCity,
+  isInCity,
+  isInCountryBounds,
+  SERVICE_BOUNDS,
+  SUPPORTED_COUNTRIES,
+} from "#/constants/geography";
 import { COMMON_PASSWORDS, CONTROL_CHARS, PASSWORD_POLICY } from "#/constants/security";
 import { LOCALES } from "#/i18n/config";
 import { isValidPhone, nationalDigits, toE164 } from "#/utils/phone";
@@ -51,7 +58,8 @@ export const passwordField = z
 
 const consent = z.literal("on", { error: "validation.consent" });
 
-const city = z.enum(CONGO_CITIES, { error: "validation.city" });
+const city = z.enum(ALL_CITIES, { error: "validation.city" });
+const countryCode = z.enum(SUPPORTED_COUNTRIES).default("CG");
 
 /** Anti-robot : champ caché qui doit rester vide (contrôlé dans le flow). */
 const honeypot = z.string().optional();
@@ -59,17 +67,18 @@ const honeypot = z.string().optional();
 export const localeField = z.enum(LOCALES).optional();
 
 /** "" → absent (sinon Number("") vaudrait 0, une latitude valide). */
-const coordinate = (bounds: { min: number; max: number }) =>
+const optionalCoordinate = (bounds: { min: number; max: number }) =>
   z.preprocess(
     (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
     z.coerce
       .number({ error: "validation.coordinates_required" })
       .refine(Number.isFinite, "validation.coordinates_required")
-      .refine((n) => n >= bounds.min && n <= bounds.max, "validation.out_of_congo"),
+      .refine((n) => n >= bounds.min && n <= bounds.max, "validation.out_of_country")
+      .optional(),
   );
 
-/** RIB de la zone CEMAC (23 caractères : banque 5, guichet 5, compte 11, clé 2) ou IBAN congolais ; espaces tolérés. */
-export const RIB_PATTERN = /^(\d{10}[0-9A-Z]{11}\d{2}|CG\d{2}\d{10}[0-9A-Z]{11}\d{2})$/;
+/** RIB de la zone CEMAC (23 caractères : banque 5, guichet 5, compte 11, clé 2) ou IBAN CG / CM ; espaces tolérés. */
+export const RIB_PATTERN = /^(\d{10}[0-9A-Z]{11}\d{2}|(CG|CM)\d{2}\d{10}[0-9A-Z]{11}\d{2})$/;
 export const cleanRib = (v: string) => v.replace(/[\s.-]/g, "").toUpperCase();
 
 /**
@@ -92,7 +101,9 @@ type PayoutInput = { payoutMethod: "MOBILE_MONEY" | "BANK"; payoutOperator?: str
 const checkPayout = (d: Partial<PayoutInput>, ctx: z.RefinementCtx) => {
   if (d.payoutMethod !== "MOBILE_MONEY" && d.payoutMethod !== "BANK") return;
   if (d.payoutMethod === "MOBILE_MONEY") {
-    if (d.payoutOperator !== "MTN" && d.payoutOperator !== "AIRTEL") ctx.addIssue({ code: "custom", path: ["payoutOperator"], message: "validation.required" });
+    if (d.payoutOperator !== "MTN" && d.payoutOperator !== "AIRTEL" && d.payoutOperator !== "ORANGE") {
+      ctx.addIssue({ code: "custom", path: ["payoutOperator"], message: "validation.required" });
+    }
     if (!d.payoutPhone?.trim()) ctx.addIssue({ code: "custom", path: ["payoutPhone"], message: "validation.required" });
     else if (!isValidPhone(d.payoutPhone)) ctx.addIssue({ code: "custom", path: ["payoutPhone"], message: "validation.phone" });
   } else {
@@ -105,7 +116,7 @@ const checkPayout = (d: Partial<PayoutInput>, ctx: z.RefinementCtx) => {
 /** Objet envoyé à l'API (POST /v1/partners/signup/*) à partir des champs du formulaire. */
 export const payoutOf = (d: PayoutInput & { payoutHolder: string }) =>
   d.payoutMethod === "MOBILE_MONEY"
-    ? { method: "MOBILE_MONEY" as const, operator: d.payoutOperator as "MTN" | "AIRTEL", phone: toE164(d.payoutPhone ?? "") ?? d.payoutPhone ?? "", holder: d.payoutHolder }
+    ? { method: "MOBILE_MONEY" as const, operator: d.payoutOperator as "MTN" | "AIRTEL" | "ORANGE", phone: toE164(d.payoutPhone ?? "") ?? d.payoutPhone ?? "", holder: d.payoutHolder }
     : { method: "BANK" as const, bankName: (d.bankName ?? "").trim(), rib: cleanRib(d.rib ?? ""), holder: d.payoutHolder };
 
 /** Confirmation et absence du numéro dans le mot de passe. */
@@ -133,6 +144,7 @@ export const deliveryCompanySchema = z
     contactPhone: phoneField,
     contactEmail: emailField,
     addressLine: requiredText(255),
+    countryCode,
     city,
     managerFirstName: requiredText(100),
     managerLastName: requiredText(100),
@@ -145,7 +157,13 @@ export const deliveryCompanySchema = z
     website: honeypot,
     locale: localeField,
   })
-  .superRefine((d, ctx) => checkPassword({ ...d, loginPhone: d.managerPhone }, ctx))
+  .superRefine((d, ctx) => {
+    checkPassword({ ...d, loginPhone: d.managerPhone }, ctx);
+    const cityCountry = countryOfCity(d.city);
+    if (cityCountry && cityCountry !== d.countryCode) {
+      ctx.addIssue({ code: "custom", path: ["city"], message: "validation.city" });
+    }
+  })
   .superRefine((d, ctx) => checkPayout(d, ctx), { when: () => true });
 
 export type DeliveryCompanyInput = z.infer<typeof deliveryCompanySchema>;
@@ -163,9 +181,10 @@ export const merchantSchema = z
     phoneNumber: phoneField,
     email: emailField,
     addressLine: requiredText(255),
+    countryCode,
     city,
-    latitude: coordinate(CONGO_BOUNDS.latitude),
-    longitude: coordinate(CONGO_BOUNDS.longitude),
+    latitude: optionalCoordinate(SERVICE_BOUNDS.latitude),
+    longitude: optionalCoordinate(SERVICE_BOUNDS.longitude),
     managerFullName: requiredText(150),
     managerPhone: phoneField,
     ...payoutFields,
@@ -177,9 +196,25 @@ export const merchantSchema = z
   })
   .superRefine((d, ctx) => {
     checkPassword({ ...d, loginPhone: d.phoneNumber }, ctx);
-    // La position doit être celle de l'établissement, dans la ville choisie (pas celle de la personne ailleurs)
-    if (Number.isFinite(d.latitude) && Number.isFinite(d.longitude) && !isInCity(d.city, d)) {
-      ctx.addIssue({ code: "custom", path: ["latitude"], message: "validation.far_from_city" });
+    const cityCountry = countryOfCity(d.city);
+    if (cityCountry && cityCountry !== d.countryCode) {
+      ctx.addIssue({ code: "custom", path: ["city"], message: "validation.city" });
+    }
+    const hasLat = d.latitude !== undefined;
+    const hasLng = d.longitude !== undefined;
+    if (hasLat !== hasLng) {
+      ctx.addIssue({ code: "custom", path: [hasLat ? "longitude" : "latitude"], message: "validation.coordinates_required" });
+      return;
+    }
+    if (d.latitude !== undefined && d.longitude !== undefined && Number.isFinite(d.latitude) && Number.isFinite(d.longitude)) {
+      const point = { latitude: d.latitude, longitude: d.longitude };
+      if (!isInCountryBounds(d.countryCode, point)) {
+        ctx.addIssue({ code: "custom", path: ["latitude"], message: "validation.out_of_country" });
+        return;
+      }
+      if (!isInCity(d.city, point)) {
+        ctx.addIssue({ code: "custom", path: ["latitude"], message: "validation.far_from_city" });
+      }
     }
   })
   .superRefine((d, ctx) => checkPayout(d, ctx), { when: () => true });

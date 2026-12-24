@@ -265,6 +265,7 @@
       "taxId_hint": "Unique tax identification number.",
       "headOfficeAddress": "Head office address",
       "headOfficeAddress_placeholder": "E.g. 12 avenue de la Paix, Poto-Poto",
+      "countryCode": "Country",
       "city": "City",
       "city_placeholder": "Choose a city",
       "contactPhone": "Company phone",
@@ -333,6 +334,8 @@
       "map_unavailable": "The map could not be loaded. Enter the business coordinates.",
       "manual_only": "Enter the business coordinates. They are used to compute delivery distances.",
       "saved": "Location saved",
+      "geocode_button": "Locate address automatically",
+      "geocoding": "Locating…",
       "manual_show": "Enter coordinates",
       "manual_hide": "Hide coordinates entry",
       "manual_hint": "In Google Maps, long-press on the business: the coordinates appear at the top (latitude, longitude).",
@@ -343,6 +346,10 @@
       "submit": "Send my application",
       "submitting": "Sending…",
       "fix_fields": "Some fields need fixing before sending."
+    },
+    "countries": {
+      "CG": "🇨🇬 Congo (+242)",
+      "CM": "🇨🇲 Cameroon (+237)"
     }
   },
   "errors_page": {
@@ -369,6 +376,7 @@
     "business_type": "Choose a business type.",
     "coordinates_required": "Location required: place the business on the map or enter its coordinates.",
     "out_of_congo": "This location is outside Congo.",
+    "out_of_country": "This location is outside the selected country.",
     "password_min": "At least 12 characters.",
     "password_max": "128 characters maximum.",
     "password_common": "This password is too common. Choose another one.",

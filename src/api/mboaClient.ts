@@ -69,9 +69,11 @@ type RequestOptions = {
   token?: string;
   /** Codes amont 4xx à traduire en code métier spécifique (ex. 409 → ACCOUNT_CONFLICT). */
   statusMap?: UpstreamStatusMap;
+  /** Pays actif du formulaire (CG ou CM), transmis via X-Country-Code. */
+  countryCode?: "CG" | "CM";
 };
 
-const SAFE_SUFFIX = /^(\?type=[A-Z_]{2,30}|\?page=[1-9]\d{0,2}|\/[0-9a-f-]{36}(\/read)?)$/;
+const SAFE_SUFFIX = /^(\?type=[A-Z_]{2,30}|\?page=[1-9]\d{0,2}|\?address=[^#\s]{1,500}|\/[0-9a-f-]{36}(\/read)?)$/;
 
 const mboaRequest = async <T>(method: "GET" | "POST" | "DELETE", endpoint: MboaEndpoint, ctx: RequestContext, options: RequestOptions = {}): Promise<T> => {
   // OWASP A01 / SSRF : le chemin reste dans la liste blanche, seuls des suffixes au format strict sont acceptés.
@@ -85,6 +87,7 @@ const mboaRequest = async <T>(method: "GET" | "POST" | "DELETE", endpoint: MboaE
       headers: {
         Accept: "application/json",
         "Accept-Language": ctx.locale,
+        ...(options.countryCode ? { "X-Country-Code": options.countryCode } : {}),
         "X-Request-ID": ctx.requestId,
         ...(options.body ? { "Content-Type": "application/json" } : {}),
         ...(options.file ? { "Content-Type": options.file.mimeType, "X-File-Name": encodeURIComponent(options.file.fileName) } : {}),
@@ -148,10 +151,11 @@ export const mboaPost = <T>(
   ctx: RequestContext,
   statusMap: UpstreamStatusMap = {},
   token?: string,
-): Promise<T> => mboaRequest<T>("POST", endpoint, ctx, { body: payload, statusMap, token });
+  countryCode?: "CG" | "CM",
+): Promise<T> => mboaRequest<T>("POST", endpoint, ctx, { body: payload, statusMap, token, countryCode });
 
-/** GET authentifié vers une route de la liste blanche. */
-export const mboaGet = <T>(endpoint: MboaEndpoint, ctx: RequestContext, token: string, suffix?: string): Promise<T> =>
+/** GET vers une route de la liste blanche (authentifié ou public). */
+export const mboaGet = <T>(endpoint: MboaEndpoint, ctx: RequestContext, token?: string, suffix?: string): Promise<T> =>
   mboaRequest<T>("GET", endpoint, ctx, { token, suffix });
 
 /** POST authentifié sans corps, avec un suffixe validé (`/<uuid>/read`). */
