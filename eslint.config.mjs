@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".cf-build/**",
+    ".open-next/**",
+    ".wrangler/**",
     // Sortie locale de la CLI Netlify (déploiement)
     ".netlify/**",
   ]),

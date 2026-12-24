@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
-import { env } from "#/config/env";
 import { routes, sessionExpiredHref } from "#/constants/routes";
 import { getT, resolveLocale } from "#/i18n/server";
+import { platformUrlOf } from "#/modules/auth/flows/session.flow";
 import { loadSpaceFlow } from "#/modules/space/flows/application.flow";
 import { SpaceView } from "#/modules/space/views/SpaceView";
 import { resolveClientIp } from "#/utils/clientIp";
@@ -25,6 +25,6 @@ export default async function SpacePage({ params }: PageProps<"/[lang]/espace">)
     redirect((await readSession()) ? sessionExpiredHref(lang) : routes.login(lang));
   }
 
-  const platformUrl = data.profile.partnerType === "MERCHANT" ? env.MERCHANT_PLATFORM_URL : env.FLEET_PANEL_URL;
+  const platformUrl = platformUrlOf(data.profile.partnerType);
   return <SpaceView lang={lang} profile={data.profile} application={data.application} inbox={data.inbox} platformUrl={platformUrl} />;
 }

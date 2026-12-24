@@ -11,6 +11,11 @@ const IP_PATTERN = /^[0-9a-fA-F:.]{3,45}$/;
  * jamais la première valeur.
  */
 export const resolveClientIp = (headers: Headers): string => {
+  // Cloudflare Workers : Cloudflare écrase cet en-tête avec l'IP réelle du client
+  if (env.TRUST_CF_CONNECTING_IP) {
+    const cf = headers.get("cf-connecting-ip")?.trim();
+    if (cf && IP_PATTERN.test(cf)) return cf;
+  }
   const hops = env.TRUSTED_PROXY_HOPS;
   if (hops > 0) {
     const chain = (headers.get("x-forwarded-for") ?? "")

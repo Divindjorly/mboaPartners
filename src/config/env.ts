@@ -14,13 +14,15 @@ const envSchema = z
     MBOA_API_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(15000),
     /** Nombre de proxys de confiance devant l'application (lecture sûre de X-Forwarded-For). */
     TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+    /** Sur Cloudflare : l'IP du client est celle de l'en-tête cf-connecting-ip, posé par Cloudflare (non falsifiable). */
+    TRUST_CF_CONNECTING_IP: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
     /** Clé de chiffrement du cookie de session (≥ 32 caractères, obligatoire en production). */
     SESSION_SECRET: z.string().min(32).optional(),
     /** Secret partagé avec l'API : lui permet de croire l'adresse IP du visiteur transmise par le panel (limites par adresse). */
     PANEL_PROXY_SECRET: z.string().min(32).optional(),
     /** Destinations après approbation du dossier. */
-    MERCHANT_PLATFORM_URL: z.url().default("https://marchand.mboaeat.tech"),
-    FLEET_PANEL_URL: z.url().default("https://flotte.mboaeat.tech"),
+    MERCHANT_PLATFORM_URL: z.url().default("https://mboadash.bokokoromel.workers.dev"),
+    FLEET_PANEL_URL: z.url().default("https://mboa-flotte.mboa-admin.workers.dev"),
     /**
      * Carte de l'inscription resto (recherche d'adresse, repère à placer). Sans clé : saisie des coordonnées seulement.
      * La clé est envoyée au navigateur : la restreindre au domaine du site (console Google Cloud → Identifiants →
@@ -48,6 +50,7 @@ export const env: ServerEnv = envSchema.parse({
   MBOA_API_BASE_URL: process.env.MBOA_API_BASE_URL || undefined,
   MBOA_API_TIMEOUT_MS: process.env.MBOA_API_TIMEOUT_MS || undefined,
   TRUSTED_PROXY_HOPS: process.env.TRUSTED_PROXY_HOPS || undefined,
+  TRUST_CF_CONNECTING_IP: process.env.TRUST_CF_CONNECTING_IP || undefined,
   SESSION_SECRET: process.env.SESSION_SECRET || undefined,
   PANEL_PROXY_SECRET: process.env.PANEL_PROXY_SECRET || undefined,
   MERCHANT_PLATFORM_URL: process.env.MERCHANT_PLATFORM_URL || undefined,

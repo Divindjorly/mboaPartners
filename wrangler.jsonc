@@ -1,0 +1,15 @@
+{
+  // Hébergement Cloudflare Workers (déploiement manuel : npm run cf:deploy). Les secrets (SESSION_SECRET, clés…)
+  // se règlent avec `npx wrangler secret put NOM`, jamais dans ce fichier.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "mboa-partenaires",
+  "compatibility_date": "2026-12-15",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "fetch_redirect_error"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mboa-partenaires" }],
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true },
+  // Réglages non secrets
+  "vars": { "MBOA_API_BASE_URL": "https://api.mboaeat.tech", "TRUST_CF_CONNECTING_IP": "true", "NEXT_TELEMETRY_DISABLED": "1", "FLEET_PANEL_URL": "https://mboa-flotte.mboa-admin.workers.dev", "MERCHANT_PLATFORM_URL": "https://mboadash.bokokoromel.workers.dev" }
+}

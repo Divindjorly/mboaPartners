@@ -19,11 +19,16 @@ export function LoginForm({ expired = false }: { expired?: boolean }) {
   const { t } = useTranslation();
   const { language } = useAppLanguage();
   const router = useRouter();
-  const goToSpace = () => {
+  // Dossier validé : directement sur sa plateforme (MboaDash ou panel flotte) ; sinon l'espace partenaire
+  const afterSignIn = ({ platformUrl }: { platformUrl?: string }) => {
+    if (platformUrl) {
+      window.location.assign(platformUrl);
+      return;
+    }
     router.replace(routes.space(language));
     router.refresh();
   };
-  const login = useLogin(goToSpace);
+  const login = useLogin(afterSignIn);
   const err = (name: string) => translateFieldError(t, login.fieldErrors[name]);
   // Erreur de connexion : une phrase claire, sous le champ concerné (ou au-dessus du bouton), effacée quand on corrige ce champ
   const [dismissed, setDismissed] = useState<unknown>(null);
@@ -43,7 +48,7 @@ export function LoginForm({ expired = false }: { expired?: boolean }) {
     return (
       <div className="space-y-4">
         <Alert title={t("auth.login.unverified")} tone="success" />
-        <EmailCodeStep email={login.email} onVerified={goToSpace} />
+        <EmailCodeStep email={login.email} onVerified={() => afterSignIn({})} />
       </div>
     );
   }

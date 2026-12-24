@@ -4,13 +4,14 @@ import { useState, type FormEvent } from "react";
 import { useValidatedAction } from "#/hooks/useValidatedAction";
 import { loginSchema } from "../schemas/auth.schemas";
 import { loginAction } from "../services/auth.actions";
+import type { SignedInResult } from "../types/auth.types";
 
 /**
  * Connexion par e-mail + mot de passe.
  * Si le compte n'a pas encore vérifié son e-mail, `needsVerification` passe à vrai :
  * l'écran bascule sur la saisie du code (un nouveau code vient d'être envoyé).
  */
-export const useLogin = (onSignedIn: () => void) => {
+export const useLogin = (onSignedIn: (result: SignedInResult) => void) => {
   const [email, setEmail] = useState("");
   const form = useValidatedAction(loginAction, loginSchema, onSignedIn);
   const needsVerification = form.failure?.error.code === "EMAIL_NOT_VERIFIED";

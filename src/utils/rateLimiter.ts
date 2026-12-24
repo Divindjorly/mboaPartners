@@ -38,3 +38,13 @@ export const enforceRateLimit = (key: string, rule: RateLimitRule, logContext: R
   }
   bucket.count += 1;
 };
+
+/**
+ * Rend le jeton d'une tentative qui a réussi : pour une limite d'échecs (connexion), la tentative est comptée dès son
+ * arrivée (des essais en parallèle ne passent pas entre les mailles), puis décomptée si elle réussit — comme l'API.
+ * Sans cela, un partenaire qui se connecte et se déconnecte trois fois en 10 minutes se retrouvait bloqué.
+ */
+export const refundRateLimit = (key: string): void => {
+  const bucket = buckets.get(key);
+  if (bucket && bucket.count > 0) bucket.count -= 1;
+};
