@@ -323,6 +323,7 @@
     },
     "location": {
       "label": "Position de l'établissement",
+      "label_company": "Position du siège",
       "search_label": "Rechercher l'adresse ou le nom de l'établissement",
       "search_placeholder": "Rechercher une adresse, un quartier, un lieu…",
       "search_empty": "Aucun résultat. Touchez la carte à l'emplacement de l'établissement.",
@@ -509,8 +510,8 @@
       }
     },
     "cities": {
-      "title": "Présent au Congo",
-      "text": "Mboa est lancé en République du Congo. Les partenaires peuvent s'inscrire depuis chacune de ces villes ; un conseiller vous indique quand le service ouvre dans votre zone.",
+      "title": "Présent au Cameroun",
+      "text": "Mboa est lancé au Cameroun, à Yaoundé pour commencer. D'autres villes suivront ; un conseiller vous indique quand le service ouvre dans votre zone.",
       "label": "Villes ouvertes aux inscriptions"
     }
   },

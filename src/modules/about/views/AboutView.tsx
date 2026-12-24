@@ -1,7 +1,7 @@
 import { ImageSlot } from "#/components/ImageSlot";
 import { SiteFooter } from "#/components/layout/SiteFooter";
 import { SiteHeader } from "#/components/layout/SiteHeader";
-import { CONGO_CITIES } from "#/constants/geography";
+import { OPEN_CITIES } from "#/constants/geography";
 import { IMAGES } from "#/constants/images";
 import { routes } from "#/constants/routes";
 import type { Locale } from "#/i18n/config";
@@ -86,7 +86,7 @@ export function AboutView({ lang }: { lang: Locale }) {
               <div className="lg:col-span-7">
                 <p className="text-sm font-semibold tracking-wide text-muted uppercase">{t("about.cities.label")}</p>
                 <ul className="mt-4 flex flex-wrap gap-2">
-                  {CONGO_CITIES.map((city) => (
+                  {OPEN_CITIES.map((city) => (
                     <li key={city} className="rounded-full border border-ink/15 bg-paper px-4 py-2 font-semibold">
                       {city}
                     </li>

@@ -1,10 +1,10 @@
 {
-  // Hébergement Cloudflare Workers (Worker « landingpage » : landing.mboaeat.tech). Déploiement : npm run cf:deploy
+  // Hébergement Cloudflare Workers (Worker « mboa-partenaires » : https://mboa-partenaires.mboa-admin.workers.dev). Déploiement : npm run cf:deploy
   // (construit sans fichiers .env). keep_vars : les variables réglées dans le tableau de bord sont gardées.
   // Secrets (SESSION_SECRET, PANEL_PROXY_SECRET, GOOGLE_MAPS_API_KEY) : npx wrangler secret put NOM.
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
-  "name": "landingpage",
+  "name": "mboa-partenaires",
   "compatibility_date": "2026-12-01",
   // fetch_redirect_error : le client de l'API refuse les redirections (redirect: "error") ; sans ce drapeau,
   // Cloudflare rejette cette valeur et chaque appel échoue (« Impossible de joindre Mboa »).

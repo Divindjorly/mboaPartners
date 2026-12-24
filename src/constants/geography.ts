@@ -28,6 +28,10 @@ export const CAMEROON_CITIES = [
   "Ngaoundéré",
 ] as const;
 
+/** Villes où Mboa est ouvert, affichées sur la page À propos. Ajouter ici les prochaines villes. */
+export const OPEN_CITIES: readonly SupportedCityName[] = ["Yaoundé"];
+type SupportedCityName = (typeof CONGO_CITIES)[number] | (typeof CAMEROON_CITIES)[number];
+
 export const ALL_CITIES = [...CONGO_CITIES, ...CAMEROON_CITIES] as const;
 
 export type CongoCity = (typeof CONGO_CITIES)[number];

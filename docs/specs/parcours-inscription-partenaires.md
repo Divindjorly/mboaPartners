@@ -62,7 +62,7 @@ Règles du code :
 - 6 chiffres, valable 15 minutes, 5 essais au plus, puis code invalidé ;
 - nouvel envoi possible après 60 s, 5 envois par heure au plus ;
 - stocké haché, comme le code SMS actuel ;
-- l'e-mail contient le code **et** un lien `https://partenaires.mboaeat.tech/fr/verifier-email?token=…` (jeton à usage unique, 15 min) pour ceux qui ouvrent l'e-mail sur un autre appareil ;
+- l'e-mail contient le code **et** un lien `https://mboa-partenaires.mboa-admin.workers.dev/fr/verifier-email?token=…` (jeton à usage unique, 15 min) pour ceux qui ouvrent l'e-mail sur un autre appareil ;
 - erreurs : `400 OTP_INVALID`, `410 OTP_EXPIRED`, `429 RATE_LIMITED` (avec `Retry-After`) ;
 - un compte partenaire non vérifié ne peut pas se connecter : `403 EMAIL_NOT_VERIFIED`.
 

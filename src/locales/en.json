@@ -323,6 +323,7 @@
     },
     "location": {
       "label": "Business location",
+      "label_company": "Head office location",
       "search_label": "Search for the business address or name",
       "search_placeholder": "Search an address, area or place…",
       "search_empty": "No results. Tap the map where the business is.",
@@ -509,8 +510,8 @@
       }
     },
     "cities": {
-      "title": "Present in Congo",
-      "text": "Mboa is launching in the Republic of Congo. Partners can sign up from any of these cities; an advisor will let you know when the service opens in your area.",
+      "title": "Present in Cameroon",
+      "text": "Mboa is launching in Cameroon, starting with Yaoundé. More cities will follow; an advisor will let you know when the service opens in your area.",
       "label": "Cities open for signup"
     }
   },
